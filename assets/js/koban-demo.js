@@ -155,7 +155,7 @@
         },
         receiveIdx: 0,
         receiveAmount: '',
-        receiveAccount: 'mixed',
+        receiveAccount: 'unmixed',
         transactions: [
             {
                 id: '8f3a2c91b40e7d62c15f98a0e3d74b1209f5c8e3d6a41b70f2e1c4a987b65d1c',
@@ -1333,6 +1333,14 @@
         var uri = 'decred:' + addr + (amtClean ? '?amount=' + encodeURIComponent(amtClean) : '');
         var qrSvg = renderQrSvg(uri);
         var logoSrc = site.getLogoSrc ? site.getLogoSrc() : 'assets/images/koban-logo.svg';
+        var recvAccounts = state.accounts.filter(function (a) { return a.role !== 'Mix Target'; });
+        var recvAcc = recvAccounts.find(function (a) { return a.name === state.receiveAccount; }) ||
+            recvAccounts.find(function (a) { return a.role === 'Mix Source'; }) ||
+            recvAccounts[0] ||
+            state.accounts[0];
+        var recvName = recvAcc ? recvAcc.name : 'unmixed';
+        var recvIdxNum = recvAcc ? recvAcc.index : 2;
+        state.receiveAccount = recvName;
 
         return headerBar +
             '<div class="k-card gold-accent k-pad-24">' +
@@ -1344,15 +1352,15 @@
                     '<div class="k-vstack k-gap-14 k-grow">' +
                         '<div class="k-vstack k-gap-4">' +
                             '<div class="k-hstack k-gap-8"><span class="k-sec-title">Receive Decred</span><span class="k-pill k-pill-mint">EcLevel::H Branded QR</span></div>' +
-                            '<span class="k-sub-text">Fresh HD address derived from <code>m/44\'/42\'/' + (state.receiveAccount === 'mixed' ? '1' : state.receiveAccount === 'unmixed' ? '2' : '0') + '\'/0/' + (14 + state.receiveIdx) + '</code>.</span>' +
+                            '<span class="k-sub-text">Fresh HD address derived from <code>m/44\'/42\'/' + recvIdxNum + '\'/0/' + (14 + state.receiveIdx) + '</code> · Incoming DCR enters <code>' + esc(recvName) + '</code> for automatic StakeShuffle mixing.</span>' +
                         '</div>' +
                         '<div class="k-code-box">' + esc(uri) + '</div>' +
                         '<div class="k-grid-2">' +
                             '<div>' +
                                 '<label class="k-field-label" for="kRecvAccount">Receive Account</label>' +
                                 '<select class="k-select" id="kRecvAccount">' +
-                                    state.accounts.map(function (a) {
-                                        return '<option value="' + esc(a.name) + '"' + (state.receiveAccount === a.name ? ' selected' : '') + '>' + esc(a.name) + ' (#' + a.index + ')</option>';
+                                    recvAccounts.map(function (a) {
+                                        return '<option value="' + esc(a.name) + '"' + (recvName === a.name ? ' selected' : '') + '>' + esc(a.name) + ' (#' + a.index + ')</option>';
                                     }).join('') +
                                 '</select>' +
                             '</div>' +
@@ -1742,7 +1750,7 @@
                             '</div>' +
                             '<div class="k-hstack k-gap-6">' +
                                 (a.index > 0 && !isRenaming ? '<button type="button" class="k-btn k-btn-ghost k-btn-sm" data-start-rename-acc="' + i + '">Rename</button>' : '') +
-                                '<button type="button" class="k-btn k-btn-sm" data-acc-receive="' + esc(a.name) + '">Receive</button>' +
+                                (a.role !== 'Mix Target' ? '<button type="button" class="k-btn k-btn-sm" data-acc-receive="' + esc(a.name) + '">Receive</button>' : '') +
                                 '<button type="button" class="k-btn k-btn-sm" data-acc-send="' + esc(a.name) + '">Send</button>' +
                             '</div>' +
                         '</div>' +
@@ -2845,7 +2853,10 @@
             var rin = document.getElementById('kRenameAccInput');
             var newName = (rin ? rin.value : state.renameDraft).trim();
             if (newName && state.accounts[sIdx]) {
+                var oldName = state.accounts[sIdx].name;
                 state.accounts[sIdx].name = newName;
+                if (state.receiveAccount === oldName) state.receiveAccount = newName;
+                if (state.sendForm.account === oldName) state.sendForm.account = newName;
                 state.renamingAccountIdx = -1;
                 showWinToast('Renamed account to "' + newName + '"', 'mint');
                 render();
