@@ -266,6 +266,7 @@
             { hash: '9d14b2f0...8c3a', status: 'Live', price: 221.80, vsp: 'dcrvsp.com', age: '9d', reward: '—' },
             { hash: '6c48e1a9...4f12', status: 'Live', price: 219.40, vsp: 'stakey.net', age: '17d', reward: '—' },
             { hash: '2a75f9c3...1b8e', status: 'Live', price: 218.10, vsp: 'dcrvsp.com', age: '26d', reward: '—' },
+            { hash: '5e80a3d6...1b94', status: 'Live', price: 217.25, vsp: 'dcrvsp.com', age: '31d', reward: '—' },
             { hash: '7f21d8b4...9a50', status: 'Immature', price: 224.90, vsp: 'dcrvsp.com', age: '4h', reward: '—' },
             { hash: '8f3a2c91...5d1c', status: 'Voted', price: 216.50, vsp: 'dcrvsp.com', age: '34d', reward: '+1.4250' }
         ],
@@ -1029,7 +1030,7 @@
 
         return '' +
             '<div class="k-card gold-accent">' +
-                '<img class="k-watermark" src="assets/images/koban-watermark.svg" alt="" width="190" height="228" aria-hidden="true">' +
+                '<img class="k-watermark" src="assets/images/koban-watermark.svg" alt="" width="210" height="252" aria-hidden="true">' +
                 '<div class="k-pad-24 k-vstack k-gap-16">' +
                     '<div class="balance-top">' +
                         '<div>' +

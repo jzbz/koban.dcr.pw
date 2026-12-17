@@ -543,6 +543,7 @@ body {
 
 .aura {
   position: absolute;
+  inset: 0;
   pointer-events: none;
   transition: opacity 480ms ease-in-out;
 }
@@ -550,23 +551,37 @@ body {
 .aura-gold,
 .aura-mint,
 .aura-cobalt {
-  left: 90px;
-  top: -170px;
-  width: 680px;
-  height: 490px;
   opacity: 0;
 }
 
 .aura-gold {
-  background: radial-gradient(circle, var(--aura-primary) 0%, transparent 70%);
+  background: radial-gradient(
+    circle 380px at 430px 75px,
+    var(--aura-primary) 0%,
+    color-mix(in srgb, var(--aura-primary) 46%, transparent) 48%,
+    color-mix(in srgb, var(--aura-primary) 12%, transparent) 78%,
+    transparent 100%
+  );
 }
 
 .aura-mint {
-  background: radial-gradient(circle, var(--aura-mint-glow) 0%, transparent 70%);
+  background: radial-gradient(
+    circle 380px at 430px 75px,
+    var(--aura-mint-glow) 0%,
+    color-mix(in srgb, var(--aura-mint-glow) 46%, transparent) 48%,
+    color-mix(in srgb, var(--aura-mint-glow) 12%, transparent) 78%,
+    transparent 100%
+  );
 }
 
 .aura-cobalt {
-  background: radial-gradient(circle, var(--aura-cobalt-glow) 0%, transparent 70%);
+  background: radial-gradient(
+    circle 380px at 430px 75px,
+    var(--aura-cobalt-glow) 0%,
+    color-mix(in srgb, var(--aura-cobalt-glow) 46%, transparent) 48%,
+    color-mix(in srgb, var(--aura-cobalt-glow) 12%, transparent) 78%,
+    transparent 100%
+  );
 }
 
 body[data-aura="gold"] .aura-gold,
@@ -583,19 +598,23 @@ body[data-aura="cobalt"] .aura-cobalt {
 }
 
 .aura-mid {
-  left: 42%;
-  top: 28%;
-  width: 520px;
-  height: 420px;
-  background: radial-gradient(circle, var(--aura-mid-wash) 0%, transparent 72%);
+  background: radial-gradient(
+    circle 310px at calc(42% + 260px) calc(28% + 210px),
+    var(--aura-mid-wash) 0%,
+    color-mix(in srgb, var(--aura-mid-wash) 46%, transparent) 48%,
+    color-mix(in srgb, var(--aura-mid-wash) 12%, transparent) 78%,
+    transparent 100%
+  );
 }
 
 .aura-corner {
-  right: -120px;
-  bottom: -100px;
-  width: 640px;
-  height: 480px;
-  background: radial-gradient(circle, var(--aura-corner-wash) 0%, transparent 70%);
+  background: radial-gradient(
+    circle 360px at calc(100% - 200px) calc(100% - 140px),
+    var(--aura-corner-wash) 0%,
+    color-mix(in srgb, var(--aura-corner-wash) 46%, transparent) 48%,
+    color-mix(in srgb, var(--aura-corner-wash) 12%, transparent) 78%,
+    transparent 100%
+  );
 }
 
 /* ============================================================
