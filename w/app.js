@@ -96,7 +96,7 @@ const RING_CIRCUMFERENCE = 2 * Math.PI * 41; // 257.61
 /* ============================================================
    Worker RPC Bridge
    ============================================================ */
-const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
+const worker = new Worker(new URL('./worker.js?v=4', import.meta.url), { type: 'module' });
 let rpcSeq = 1;
 const pendingRpc = new Map();
 
@@ -1329,18 +1329,18 @@ async function loadGovernanceData() {
     if (Array.isArray(data.proposals) && data.proposals.length) {
       state.proposals = data.proposals.map((p) => ({
         token: p.token,
-        title: p.name || `Proposal ${shortHex(p.token, 10, 6)}`,
-        author: 'Politeia',
-        budget: 'On-Chain',
-        statusCode: 0,
-        statusLabel: p.status || 'Voting Active',
-        timeLabel: 'Voting',
-        summary: 'Active Politeia proposal fetched via data.dcr.pw proxy. Sign a verifiable ticket-holder ballot locally in WASM.',
-        yesPct: 0.72,
-        yesLabel: '72.0% Yes',
-        noLabel: '28.0% No',
-        quorumPct: 0.30,
-        quorumLabel: '30% Quorum',
+        title: p.title || p.name || `Proposal ${shortHex(p.token, 10, 6)}`,
+        author: p.author || 'Politeia',
+        budget: p.budget || 'Unfunded',
+        statusCode: typeof p.statusCode === 'number' ? p.statusCode : 0,
+        statusLabel: p.statusLabel || p.status || 'Voting Active',
+        timeLabel: p.timeLabel || 'Voting',
+        summary: p.summary || 'Open proposal on Politeia for full markdown specification.',
+        yesPct: typeof p.yesPct === 'number' ? p.yesPct : 0,
+        yesLabel: p.yesLabel || '0.0% Yes',
+        noLabel: p.noLabel || '0.0% No',
+        quorumPct: typeof p.quorumPct === 'number' ? p.quorumPct : 0,
+        quorumLabel: p.quorumLabel || '0.0% Quorum',
         eligibleTickets: 0,
         userVote: 0,
       }));
@@ -1358,7 +1358,22 @@ async function loadGovernanceData() {
     } else if (!state.agendas.length) {
       state.agendas = DEMO_AGENDAS.map((a) => ({ ...a }));
     }
-    if (!state.tspends.length) {
+    const liveTspends =
+      data.treasury && Array.isArray(data.treasury.recent_events)
+        ? data.treasury.recent_events
+            .filter((ev) => ev.kind === 'TSpend')
+            .slice(0, 8)
+            .map((ev) => ({
+              hash: shortHex(ev.txid || '', 10, 6),
+              label: `Treasury Spend (Block #${Number(ev.height || 0).toLocaleString('en-US')})`,
+              amountLabel: ev.amount_dcr ? `${ev.amount_dcr} DCR` : formatDcr(ev.amount_atoms || 0, 4),
+              expiresIn: ev.height ? `Mined #${Number(ev.height).toLocaleString('en-US')}` : 'Active',
+              choice: 0,
+            }))
+        : [];
+    if (liveTspends.length) {
+      state.tspends = liveTspends;
+    } else if (!state.tspends.length) {
       state.tspends = DEMO_TSPENDS.map((t) => ({ ...t }));
     }
     renderHeaderAndRail();
@@ -1556,19 +1571,22 @@ function castProposalVote(idx, choice) {
   if (!p) return;
   withUnlockedWallet(async () => {
     try {
-      const voteBit = choice === 1 ? 2 : 1;
-      const res = await rpc('sign_politeia_ballot', {
+      const res = await rpc('politeia_cast_vote', {
         token: p.token,
-        vote_bit: voteBit,
-        eligible_tickets: [],
+        choice,
       });
       p.userVote = choice;
       renderHeaderAndRail();
       renderOverview();
       renderGovernanceView(false);
-      toast(`Signed ${res.signed_count || 0} ticket ballot(s) locally in WASM`);
+      if (res.demo) {
+        toast(`Signed ${res.signed_count || 0} demo ticket ballot(s) locally in WASM`);
+      } else {
+        const extra = res.already_voted ? ` (${res.already_voted} already voted)` : '';
+        toast(`Submitted ${res.accepted || 0}/${res.signed_count || 0} Politeia ticket vote(s)${extra}`);
+      }
     } catch (err) {
-      toast(`Ballot signing failed: ${err.message}`, 'err');
+      toast(`Ballot voting failed: ${err.message}`, 'err');
     }
   });
 }
@@ -1705,17 +1723,21 @@ async function verifyDcrtimeInput() {
   if (raw.startsWith('{')) {
     try {
       const report = await rpc('dcrtime_verify_proof_json', { json: raw });
-      const first = (report.results && report.results[0]) || null;
-      if (!first) {
+      const first = report && (Array.isArray(report.results) ? report.results[0] : report);
+      if (!first || !first.digest) {
         showDcrtimeVerdict('err', 'Invalid Proof Bundle', 'No digest entries found in proof JSON.', '', '');
         return;
       }
       const st = first.state || {};
       const ok = Boolean(first.merkle_verified);
-      const kind = ok ? 'ok' : st.kind === 'pending_anchor' || st.kind === 'confirming' ? 'warn' : 'err';
+      const kind = ok ? 'ok' : st.kind === 'pending_server_flush' || st.kind === 'confirming' ? 'warn' : 'err';
       const title = ok ? 'Merkle Proof Verified' : `${st.kind || 'Unverified'} · Offline Check`;
-      const detail = st.reason || (ok ? 'Cryptographic SHA-256 Merkle inclusion branch matches anchored root.' : JSON.stringify(st));
-      showDcrtimeVerdict(kind, title, detail, first.digest, first.chain_timestamp ? formatTimestamp(first.chain_timestamp) : 'Offline', raw);
+      const detail =
+        st.reason ||
+        (ok
+          ? `Cryptographic SHA-256 Merkle proof verified (${first.num_leaves || 1} leaf batch, tx ${shortHex(first.transaction || '', 10, 6)}).`
+          : JSON.stringify(st));
+      showDcrtimeVerdict(kind, title, detail, first.digest, first.chain_timestamp ? formatTimestamp(first.chain_timestamp) : 'Offline', first.proof_json || raw);
       const saved = await rpc('save_dcrtime_proof', {
         entry: {
           digest: first.digest,
@@ -1741,14 +1763,30 @@ async function verifyDcrtimeInput() {
     const res = await rpc('dcrtime_verify', { digest: raw, label: state.lastHashedLabel || 'Verified digest' });
     state.proofs = res.proofs || state.proofs;
     renderDcrtimeLedger();
-    const first = (res.report && res.report.results && res.report.results[0]) || null;
+    const first = res.report && (Array.isArray(res.report.results) ? res.report.results[0] : res.report);
+    const st = (first && first.state) || {};
     const ok = Boolean(first && first.merkle_verified);
+    const kind = ok ? 'ok' : st.kind === 'not_found' || st.kind === 'invalid_proof' ? 'err' : 'warn';
+    const title =
+      ok && st.kind === 'anchored'
+        ? 'Anchored & Merkle Verified'
+        : ok && st.kind === 'confirming'
+          ? `Confirming (${st.confirmations || 0}/${st.min_confirmations || 6})`
+          : st.kind === 'pending_server_flush'
+            ? 'Queued for Hourly Anchor'
+            : st.kind === 'not_found'
+              ? 'Digest Not Found on dcrtime'
+              : 'Checked with dcrtime';
+    const detail = ok
+      ? `SHA-256 Merkle inclusion branch verified locally in WASM (${first.num_leaves || 1} leaf batch · tx ${shortHex(first.transaction || '', 10, 6)}).`
+      : st.reason || 'Verification response received from dcrtime.';
+    const tsLabel = first && first.chain_timestamp ? formatTimestamp(first.chain_timestamp) : formatTimestamp(Math.floor(Date.now() / 1000));
     showDcrtimeVerdict(
-      ok ? 'ok' : 'warn',
-      ok ? 'Anchored & Merkle Verified' : 'Checked with dcrtime',
-      first ? JSON.stringify(first.state) : 'Verification response received',
-      raw,
-      formatTimestamp(Math.floor(Date.now() / 1000)),
+      kind,
+      title,
+      detail,
+      (first && first.digest) || raw,
+      tsLabel,
       res.entry && res.entry.proofJson ? res.entry.proofJson : '',
     );
     toast('dcrtime verification completed');
@@ -2287,7 +2325,7 @@ function bindEvents() {
         seed_input: $('restore-seed-input').value.trim(),
         bip39_passphrase: $('restore-bip39-pass').value,
         priv_passphrase: pass,
-        birthday_input: $('restore-birthday').value.trim(),
+        birthday_input: $('restore-birthday').value.trim() || '0',
       });
       state.wallets.unshift(res.wallet);
       toast('Wallet restored successfully');
@@ -2516,7 +2554,7 @@ function bindEvents() {
           toast(`Demo transaction sent: ${shortHex(res.signed.txid, 8, 6)}`);
         } else {
           try {
-            await rpc('broadcast_tx', { hex: res.signed.raw_hex });
+            await rpc('broadcast_tx', { hex: res.signed.raw_tx_hex || res.signed.raw_hex });
             toast(`Broadcasted transaction ${shortHex(res.signed.txid, 8, 6)}`);
           } catch (bErr) {
             toast(`Signed locally (${shortHex(res.signed.txid, 8, 6)}), broadcast failed: ${bErr.message}`, 'err');
@@ -2669,7 +2707,25 @@ function bindEvents() {
   $('btn-dcrtime-verify-pick').addEventListener('click', () => $('dcrtime-verify-file').click());
   $('dcrtime-verify-file').addEventListener('change', (e) => handleDcrtimeFile(e.target.files[0], 'verify'));
   $('btn-dcrtime-verify').addEventListener('click', verifyDcrtimeInput);
-  $('btn-dcrtime-refresh').addEventListener('click', () => toast('Checked pending dcrtime proofs'));
+  $('btn-dcrtime-refresh').addEventListener('click', async () => {
+    const pending = (state.proofs || []).filter((p) => !p.verified && p.digest);
+    if (!pending.length) {
+      return toast('All recorded dcrtime proofs are already verified');
+    }
+    let checked = 0;
+    for (const p of pending.slice(0, 10)) {
+      try {
+        const res = await rpc('dcrtime_verify', { digest: p.digest, label: p.label });
+        state.proofs = res.proofs || state.proofs;
+        checked += 1;
+      } catch (err) {
+        toast(`dcrtime refresh error: ${err.message}`, 'err');
+        break;
+      }
+    }
+    renderDcrtimeLedger();
+    toast(`Refreshed ${checked} pending dcrtime proof(s)`);
+  });
   $('btn-verdict-export').addEventListener('click', () => {
     if (!state.lastVerdictProofJson) return;
     downloadBlob(state.lastVerdictProofJson, `${(state.lastVerdictDigest || 'proof').slice(0, 12)}.dcrtime.json`, 'application/json');
@@ -2730,7 +2786,16 @@ function bindEvents() {
         const res = await rpc('consolidate_utxos', { account: state.sendAccountNum, max_inputs: 50 });
         state.snapshot = res.snapshot;
         renderAll();
-        toast(`Consolidated UTXOs: ${shortHex(res.signed.txid, 8, 6)}`);
+        if (state.snapshot && state.snapshot.mode === 'live' && res.signed && res.signed.raw_tx_hex) {
+          try {
+            await rpc('broadcast_tx', { hex: res.signed.raw_tx_hex });
+            toast(`Broadcasted UTXO consolidation ${shortHex(res.signed.txid, 8, 6)}`);
+          } catch (bErr) {
+            toast(`Signed consolidation (${shortHex(res.signed.txid, 8, 6)}), broadcast failed: ${bErr.message}`, 'err');
+          }
+        } else {
+          toast(`Consolidated UTXOs: ${shortHex(res.signed.txid, 8, 6)}`);
+        }
       } catch (err) {
         toast(err.message, 'err');
       }
@@ -2830,7 +2895,7 @@ function bindEvents() {
   $('btn-rescan-spv').addEventListener('click', async () => {
     if (!state.snapshot || state.snapshot.mode !== 'live') return toast('Rescan applies to live wallets only', 'err');
     try {
-      const keep = Number(state.snapshot.birthday_height || 0);
+      const keep = Math.max(0, Number(state.snapshot.birthday_height || 1) - 1);
       state.snapshot = await rpc('spv_rollback', { keep_height: keep });
       await rpc('sync_now');
       renderAll();

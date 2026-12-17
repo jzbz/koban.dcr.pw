@@ -1609,14 +1609,37 @@ body[data-aura="cobalt"] .aura-cobalt {
   border-color: var(--border-gold);
 }
 
+.ws-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ws-caret {
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
 .app-shell.rail-collapsed .wallet-switcher-pill {
   padding: 0;
   justify-content: center;
-  gap: 3px;
+  gap: 4px;
+}
+
+.app-shell.rail-collapsed .ws-left {
+  gap: 0;
 }
 
 .app-shell.rail-collapsed .ws-name {
   display: none;
+}
+
+.app-shell.rail-collapsed .ws-caret {
+  color: var(--text-secondary);
+  font-size: 11px;
 }
 
 /* NavRow (app.slint:35-165) */
@@ -1734,19 +1757,40 @@ body[data-aura="cobalt"] .aura-cobalt {
   justify-content: center;
 }
 
+.app-shell.rail-collapsed .nav-row.active::after {
+  left: 6px;
+  right: 6px;
+}
+
 .app-shell.rail-collapsed .nav-row-label,
-.app-shell.rail-collapsed .nav-row-meta {
+.app-shell.rail-collapsed .nav-shortcut {
   display: none;
 }
 
-.app-shell.rail-collapsed .nav-row.has-collapsed-dot::after {
-  left: auto;
-  right: 7px;
+.app-shell.rail-collapsed .nav-row-meta {
+  position: absolute;
   top: 6px;
+  right: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.app-shell.rail-collapsed #rail-mix-dot {
   width: 6px;
   height: 6px;
+}
+
+.app-shell.rail-collapsed #rail-gov-badge {
+  min-width: 7px;
+  width: 7px;
+  height: 7px;
+  padding: 0;
   border-radius: 50%;
-  background: var(--accent-mint);
+  font-size: 0;
+  color: transparent;
+  overflow: hidden;
 }
 
 /* Bottom Sync Status Pill (app.slint:1001-1064) */
@@ -1777,6 +1821,7 @@ body[data-aura="cobalt"] .aura-cobalt {
 .app-shell.rail-collapsed .rail-sync-pill {
   padding: 0 0 2px;
   justify-content: center;
+  gap: 0;
 }
 
 .app-shell.rail-collapsed .rail-sync-text {

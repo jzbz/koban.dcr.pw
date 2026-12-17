@@ -344,6 +344,16 @@ export class KobanWasmEngine {
         return ret >>> 0;
     }
     /**
+     * Toggles deferred OPFS `flush()` mode during bulk header catch-up.
+     * @param {boolean} enabled
+     */
+    set_bulk_sync(enabled) {
+        const ret = wasm.kobanwasmengine_set_bulk_sync(this.__wbg_ptr, enabled);
+        if (ret[1]) {
+            throw takeFromExternrefTable0(ret[0]);
+        }
+    }
+    /**
      * Encodes a `MsgGetHeaders` P2P wire frame.
      * @param {number} pver
      * @returns {Uint8Array}
@@ -417,6 +427,12 @@ export class KobanWasmEngine {
         } finally {
             wasm.__wbindgen_free(deferred3_0, deferred3_1, 1);
         }
+    }
+    /**
+     * Resets the pipelined `getcfsv2` cursor (used on `/ws/p2p` reconnect or timeout).
+     */
+    spv_reset_cfilter_pipeline() {
+        wasm.kobanwasmengine_spv_reset_cfilter_pipeline(this.__wbg_ptr);
     }
     /**
      * Verifies an uploaded `.redb` backup byte buffer for `network`.

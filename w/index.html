@@ -10,7 +10,7 @@
   <link rel="icon" type="image/svg+xml" href="../assets/images/koban-logo.svg">
   <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./app.css">
+  <link rel="stylesheet" href="./app.css?v=4">
 </head>
 <body data-aura="gold">
   <!-- Exact Desktop Slint Vector Icon Sprite (crates/koban-ui/assets/icons/*.svg) -->
@@ -330,11 +330,11 @@
 
         <!-- Wallet Switcher Pill -->
         <button id="btn-switch-wallet" class="wallet-switcher-pill" type="button" title="Switch or manage wallets">
-          <span class="hstack gap-8 stretch">
+          <span class="ws-left">
             <span class="k-dot tone-mint"></span>
             <span id="rail-wallet-name" class="ws-name elide">Main Wallet</span>
           </span>
-          <span class="text-muted">▾</span>
+          <span class="ws-caret">▾</span>
         </button>
 
         <!-- Primary 7 Destinations -->
@@ -1666,6 +1666,6 @@
     <div class="k-toast-track"><div id="koban-toast-fill" class="k-toast-fill"></div></div>
   </div>
 
-  <script type="module" src="./app.js"></script>
+  <script type="module" src="./app.js?v=4"></script>
 </body>
 </html>
