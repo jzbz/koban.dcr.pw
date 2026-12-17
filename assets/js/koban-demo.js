@@ -160,7 +160,7 @@
             {
                 id: '8f3a2c91b40e7d62c15f98a0e3d74b1209f5c8e3d6a41b70f2e1c4a987b65d1c',
                 type: 'vote',
-                title: 'Staking Vote Reward',
+                title: 'Ticket Vote',
                 subtitle: 'Block 1,073,412 · dcrvsp.com',
                 amount: 1.4250,
                 fee: 0.0000,
@@ -176,7 +176,7 @@
                 type: 'mix',
                 title: 'StakeShuffle Mix',
                 subtitle: 'Epoch #492,014 · 7 peers',
-                amount: 0.0000,
+                amount: 32.0000,
                 fee: 0.0004,
                 status: 'Confirmed',
                 confirmations: 98,
@@ -216,7 +216,7 @@
             {
                 id: '3e90c5a7d14b8f26e53c91a4d78b2f60e9c4a153d8f72b60a4c9e315d2f86e71',
                 type: 'ticket',
-                title: 'Ticket Purchase',
+                title: 'Ticket Purchased',
                 subtitle: 'VSP dcrvsp.com · Fee 0.50%',
                 amount: -224.3500,
                 fee: 0.0005,
@@ -981,17 +981,21 @@
     function renderTxIcon(type) {
         if (type === 'receive') return '<span class="tx-ico tx-ico-mint"><svg aria-hidden="true"><use href="#ico-arrow-down-left"/></svg></span>';
         if (type === 'send') return '<span class="tx-ico tx-ico-danger"><svg aria-hidden="true"><use href="#ico-arrow-up-right"/></svg></span>';
-        if (type === 'mix') return '<span class="tx-ico tx-ico-cobalt"><svg aria-hidden="true"><use href="#ico-shuffle"/></svg></span>';
-        if (type === 'ticket') return '<span class="tx-ico tx-ico-accent"><svg aria-hidden="true"><use href="#ico-ticket"/></svg></span>';
-        return '<span class="tx-ico tx-ico-accent"><svg aria-hidden="true"><use href="#ico-staking"/></svg></span>';
+        if (type === 'mix') return '<span class="tx-ico tx-ico-mint"><svg aria-hidden="true"><use href="#ico-shuffle"/></svg></span>';
+        if (type === 'ticket') return '<span class="tx-ico tx-ico-neutral"><svg aria-hidden="true"><use href="#ico-ticket"/></svg></span>';
+        return '<span class="tx-ico tx-ico-accent"><svg aria-hidden="true"><use href="#ico-ticket"/></svg></span>';
     }
 
     function renderTxAmt(tx) {
-        if (state.hideBalances) return '<span class="tx-amt tabular tx-neutral">••••••</span>';
-        if (tx.type === 'mix') return '<span class="tx-amt tabular tx-neutral">0.0000 DCR</span>';
+        if (state.hideBalances) return '<span class="tx-amt tabular tx-neutral">••••</span>';
+        if (tx.type === 'mix') {
+            var vol = tx.amount > 0 ? tx.amount : 32.00;
+            return '<span class="tx-amt tabular tx-pos">CoinJoin · ' + fmtNum(vol, 2) + ' DCR</span>';
+        }
         if (tx.type === 'vote') return '<span class="tx-amt tabular tx-gold">+' + fmtNum(tx.amount, 4) + ' DCR</span>';
-        if (tx.amount > 0) return '<span class="tx-amt tabular tx-pos">+' + fmtNum(tx.amount, 4) + ' DCR</span>';
-        return '<span class="tx-amt tabular tx-neg">' + fmtNum(tx.amount, 4) + ' DCR</span>';
+        if (tx.type === 'receive') return '<span class="tx-amt tabular tx-pos">+' + fmtNum(tx.amount, 4) + ' DCR</span>';
+        if (tx.type === 'send') return '<span class="tx-amt tabular tx-neg">' + fmtNum(tx.amount, 4) + ' DCR</span>';
+        return '<span class="tx-amt tabular tx-neutral">' + fmtNum(tx.amount, 4) + ' DCR</span>';
     }
 
     /* ---- Route 0: Overview ---- */
@@ -1237,7 +1241,7 @@
                         '<div class="k-code-box k-vstack k-gap-6">' +
                             '<div><span class="k-muted-text">TxID: </span>' + esc(sel.id) + '</div>' +
                             '<div><span class="k-muted-text">Address: </span>' + esc(sel.address) + '</div>' +
-                            '<div><span class="k-muted-text">Fee: </span>' + fmtNum(sel.fee, 4) + ' DCR' + (sel.opReturn ? ' &nbsp;·&nbsp; <span class="k-muted-text">OP_RETURN: </span>' + esc(sel.opReturn) : '') + '</div>' +
+                            '<div><span class="k-muted-text">Amount: </span>' + renderTxAmt(sel) + ' &nbsp;·&nbsp; <span class="k-muted-text">Fee: </span>' + fmtNum(sel.fee, 4) + ' DCR' + (sel.opReturn ? ' &nbsp;·&nbsp; <span class="k-muted-text">OP_RETURN: </span>' + esc(sel.opReturn) : '') + '</div>' +
                         '</div>' +
                     '</div>';
             }
@@ -1261,7 +1265,7 @@
                                     var t = entry.tx;
                                     var isSel = entry.origIdx === state.selectedTxIdx;
                                     return '<tr class="clickable' + (isSel ? ' selected' : '') + '" data-select-tx="' + entry.origIdx + '">' +
-                                        '<td><div class="k-hstack k-gap-8">' + renderTxIcon(t.type) + '<span style="color:var(--text-primary);font-weight:600">' + esc(t.title) + '</span></div></td>' +
+                                        '<td><div class="k-hstack k-gap-10">' + renderTxIcon(t.type) + '<span style="color:var(--text-primary);font-weight:600;white-space:nowrap">' + esc(t.title) + '</span></div></td>' +
                                         '<td><span class="mono" style="font-size:11.5px">' + esc(t.subtitle) + '</span><br><span class="k-muted-text">' + esc(t.time) + '</span></td>' +
                                         '<td><span class="k-pill k-pill-neutral">' + esc(t.account) + '</span></td>' +
                                         '<td><span class="k-pill ' + (t.confirmations > 0 ? 'k-pill-mint' : 'k-pill-accent') + '">' + esc(t.status) + '</span></td>' +
@@ -2636,7 +2640,7 @@
                         type: 'mix',
                         title: 'StakeShuffle Mix',
                         subtitle: 'Epoch #' + state.mixEpoch.toLocaleString('en-US') + ' · 8 peers',
-                        amount: 0.0000,
+                        amount: moved || 16.0,
                         fee: 0.0004,
                         status: 'Mempool (0 conf)',
                         confirmations: 0,
@@ -2729,7 +2733,7 @@
                 state.transactions.unshift({
                     id: tHash,
                     type: 'ticket',
-                    title: 'Ticket Purchase',
+                    title: 'Ticket Purchased',
                     subtitle: 'VSP ' + state.activeVsp + ' · Immature',
                     amount: -state.ticketPrice,
                     fee: 0.0005,

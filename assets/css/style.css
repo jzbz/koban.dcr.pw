@@ -92,6 +92,7 @@
     --accent-cobalt-soft: rgba(59, 130, 246, 0.14);
     --accent-danger: #ef5a6f;
     --accent-danger-soft: rgba(239, 90, 111, 0.14);
+    --tx-neutral-soft: rgba(148, 168, 210, 0.15);
 
     --aura-1: rgba(229, 184, 92, 0.15);
     --aura-2: rgba(46, 214, 161, 0.12);
@@ -164,6 +165,7 @@
     --accent-cobalt-soft: rgba(36, 99, 235, 0.11);
     --accent-danger: #d63b51;
     --accent-danger-soft: rgba(214, 59, 81, 0.11);
+    --tx-neutral-soft: rgba(20, 26, 41, 0.09);
 
     --aura-1: rgba(200, 148, 46, 0.14);
     --aura-2: rgba(21, 160, 115, 0.11);
@@ -226,6 +228,7 @@
     --accent-cobalt-soft: rgba(112, 203, 255, 0.15);
     --accent-danger: #ff6a5a;
     --accent-danger-soft: rgba(255, 106, 90, 0.15);
+    --tx-neutral-soft: rgba(255, 255, 255, 0.11);
 
     --aura-1: rgba(41, 112, 255, 0.18);
     --aura-2: rgba(46, 214, 161, 0.14);
@@ -288,6 +291,7 @@
     --accent-cobalt-soft: rgba(129, 140, 248, 0.17);
     --accent-danger: #ff667d;
     --accent-danger-soft: rgba(255, 102, 125, 0.16);
+    --tx-neutral-soft: rgba(148, 188, 255, 0.16);
 
     --aura-1: rgba(41, 112, 255, 0.24);
     --aura-2: rgba(46, 214, 161, 0.18);
@@ -350,6 +354,7 @@
     --accent-cobalt-soft: rgba(148, 157, 176, 0.14);
     --accent-danger: #eb5757;
     --accent-danger-soft: rgba(235, 87, 87, 0.14);
+    --tx-neutral-soft: rgba(255, 255, 255, 0.11);
 
     --aura-1: rgba(255, 255, 255, 0.06);
     --aura-2: rgba(44, 201, 150, 0.09);
@@ -2504,8 +2509,8 @@ body {
 }
 
 .tx-ico {
-    width: 32px;
-    height: 32px;
+    width: 34px;
+    height: 34px;
     border-radius: 50%;
     display: inline-flex;
     align-items: center;
@@ -2514,14 +2519,15 @@ body {
 }
 
 .tx-ico svg {
-    width: 15px;
-    height: 15px;
+    width: 17px;
+    height: 17px;
 }
 
 .tx-ico-mint { background: var(--accent-mint-soft); color: var(--accent-mint); }
 .tx-ico-accent { background: var(--accent-soft); color: var(--accent); }
 .tx-ico-cobalt { background: var(--accent-cobalt-soft); color: var(--accent-cobalt); }
 .tx-ico-danger { background: var(--accent-danger-soft); color: var(--accent-danger); }
+.tx-ico-neutral { background: var(--tx-neutral-soft); color: var(--text-secondary); }
 
 .tx-info {
     min-width: 0;
