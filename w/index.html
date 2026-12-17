@@ -1,0 +1,1671 @@
+<!doctype html>
+<html lang="en" data-theme="obsidian-gold">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; worker-src 'self'; connect-src 'self' https: wss: http://127.0.0.1:* ws://127.0.0.1:*; object-src 'none'; base-uri 'self'; form-action 'none';">
+  <meta name="description" content="Decred Koban Web — pure-Rust WebAssembly Decred wallet mirroring desktop Decred Koban with zero-leakage compact-filter SPV, StakeShuffle CoinJoin, OPFS .redb storage, dcrtime, and Governance.">
+  <meta name="theme-color" content="#060911" id="meta-theme-color">
+  <title>Decred Koban</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/images/koban-logo.svg">
+  <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./app.css">
+</head>
+<body data-aura="gold">
+  <!-- Exact Desktop Slint Vector Icon Sprite (crates/koban-ui/assets/icons/*.svg) -->
+  <svg class="svg-sprite" aria-hidden="true">
+    <symbol id="ico-overview" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9.5"/><path d="M9.5 21v-6a1.5 1.5 0 0 1 1.5-1.5h2A1.5 1.5 0 0 1 14.5 15v6"/>
+    </symbol>
+    <symbol id="ico-transactions" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M7 16L3 12l4-4"/><path d="M3 12h14"/><path d="M17 8l4 4-4 4"/><path d="M21 12H7"/>
+    </symbol>
+    <symbol id="ico-privacy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 2.5l7.5 3v5.8c0 4.9-3.2 9.1-7.5 10.4-4.3-1.3-7.5-5.5-7.5-10.4V5.5l7.5-3z"/><path d="M9.2 12.2l2 2 3.8-4"/>
+    </symbol>
+    <symbol id="ico-staking" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v6c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3V6"/><path d="M4.5 12v6c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3v-6"/>
+    </symbol>
+    <symbol id="ico-governance" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 9l9-5 9 5"/><path d="M4 9h16"/><path d="M6 10v7"/><path d="M10 10v7"/><path d="M14 10v7"/><path d="M18 10v7"/><path d="M3 20h18"/>
+    </symbol>
+    <symbol id="ico-accounts" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-6A3.5 3.5 0 0 0 3 18.5V20"/><circle cx="9.5" cy="8.5" r="3.5"/><path d="M21 20v-1.5a3.5 3.5 0 0 0-2.5-3.35"/><path d="M15.5 5.2a3.5 3.5 0 0 1 0 6.6"/>
+    </symbol>
+    <symbol id="ico-timestamp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v4.5l3 2"/><path d="M16.5 3.5l1.5 1.5"/><path d="M7.5 3.5L6 5"/>
+    </symbol>
+    <symbol id="ico-tools" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.1-3.1a5.5 5.5 0 0 1-7.3 7.3l-6.6 6.6a2.1 2.1 0 0 1-3-3l6.6-6.6a5.5 5.5 0 0 1 7.3-7.3l-3.1 3.1z"/>
+    </symbol>
+    <symbol id="ico-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+    </symbol>
+    <symbol id="ico-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+    </symbol>
+    <symbol id="ico-unlock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.6-1.7"/>
+    </symbol>
+    <symbol id="ico-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/>
+    </symbol>
+    <symbol id="ico-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M17.94 17.94A10.94 10.94 0 0 1 12 19.5c-6.5 0-10-7.5-10-7.5a18.9 18.9 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.8 9.8 0 0 1 12 4.5c6.5 0 10 7.5 10 7.5a18.7 18.7 0 0 1-2.16 3.19"/><path d="M3 3l18 18"/>
+    </symbol>
+    <symbol id="ico-chevrons-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="11 17 6 12 11 7"/><polyline points="18 17 13 12 18 7"/>
+    </symbol>
+    <symbol id="ico-chevrons-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="13 17 18 12 13 7"/><polyline points="6 17 11 12 6 7"/>
+    </symbol>
+    <symbol id="ico-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/>
+    </symbol>
+    <symbol id="ico-arrow-down-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M17 7L7 17"/><path d="M16 17H7V8"/>
+    </symbol>
+    <symbol id="ico-arrow-up-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M7 17L17 7"/><path d="M8 7h9v9"/>
+    </symbol>
+    <symbol id="ico-shuffle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/>
+    </symbol>
+    <symbol id="ico-ticket" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v1a2 2 0 0 0 0 4v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1a2 2 0 0 0 0-4V9z"/><path d="M13 7v2M13 15v2M13 11v2"/>
+    </symbol>
+    <symbol id="ico-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5.5 12.5l4.2 4.2L18.5 7.5"/>
+    </symbol>
+    <symbol id="ico-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>
+    </symbol>
+  </svg>
+
+  <!-- Route-Reactive Atmospheric Ambient Backdrop -->
+  <div class="ambient-backdrop" aria-hidden="true">
+    <div class="aura aura-gold"></div>
+    <div class="aura aura-mint"></div>
+    <div class="aura aura-cobalt"></div>
+    <div class="aura aura-mid"></div>
+    <div class="aura aura-corner"></div>
+  </div>
+
+  <!-- ========================================================
+       MULTI-WALLET LAUNCHER (launcher.slint)
+       ======================================================== -->
+  <div id="launcher-root" class="launcher-scroll">
+    <header class="launcher-top">
+      <a class="launcher-brand" href="../" title="Decred Koban">
+        <img class="koban-logo-56" data-koban-logo src="../assets/images/koban-logo.svg" alt="Decred Koban">
+        <div class="vstack gap-4">
+          <div class="text-primary" id="launcher-brand-title"><strong>Decred Koban</strong></div>
+          <div class="text-secondary">Pure-Rust Sovereign Wallet · Powered by dcr-purse &amp; dcroxide</div>
+        </div>
+      </a>
+      <div class="hstack gap-10">
+        <span id="launcher-storage-pill" class="k-pill"><span class="k-dot"></span><span>Checking storage...</span></span>
+        <button id="btn-back-to-wallet" class="k-btn k-btn-secondary compact hidden" type="button">← Back to Wallet</button>
+      </div>
+    </header>
+
+    <main class="launcher-card-wrap">
+      <section class="k-card gold-accent launcher-card">
+        <div class="gold-top-rim" aria-hidden="true"></div>
+        <div class="k-pad-28 vstack gap-20">
+          <!-- Mode Chips + Interactive Demo -->
+          <div class="hstack between wrap gap-12">
+            <div class="hstack wrap gap-8" role="tablist" aria-label="Wallet onboarding mode">
+              <button type="button" class="k-chip active" data-launcher-mode="0">My Wallets</button>
+              <button type="button" class="k-chip" data-launcher-mode="1">Create New</button>
+              <button type="button" class="k-chip" data-launcher-mode="2">Restore Seed</button>
+              <button type="button" class="k-chip" data-launcher-mode="3">Import .redb</button>
+            </div>
+            <button id="btn-launch-demo" class="k-btn k-btn-ghost compact" type="button">Interactive Demo</button>
+          </div>
+
+          <div id="launcher-error" class="launcher-error-bar hidden" role="alert"></div>
+
+          <!-- MODE 0: My Wallets -->
+          <div id="launcher-pane-0" class="vstack gap-14">
+            <div id="saved-wallets-list" class="vstack gap-10"></div>
+          </div>
+
+          <!-- MODE 1: Create New Wallet -->
+          <form id="launcher-pane-1" class="vstack gap-14 hidden" autocomplete="off">
+            <div class="grid-2">
+              <div>
+                <label class="k-label" for="create-name">Wallet Name</label>
+                <input id="create-name" class="k-input" type="text" value="Main Wallet" required maxlength="48">
+              </div>
+              <div>
+                <span class="k-label">Network</span>
+                <div class="hstack gap-6" id="create-net-chips">
+                  <button type="button" class="k-chip active" data-create-net="mainnet">Mainnet</button>
+                  <button type="button" class="k-chip" data-create-net="testnet">Testnet3</button>
+                  <button type="button" class="k-chip" data-create-net="simnet">Simnet</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Numbered 3-Column Vertical Recovery Seed Card -->
+            <div class="seed-card">
+              <div class="hstack between wrap gap-10">
+                <span id="create-seed-heading" class="text-gold"><strong>24-Word Recovery Seed (BIP-39 · write down in order)</strong></span>
+                <div class="hstack gap-8">
+                  <button id="btn-copy-seed" class="k-btn k-btn-ghost compact" type="button">Copy</button>
+                  <button id="btn-toggle-create-adv" class="k-btn k-btn-ghost compact" type="button">Advanced ▾</button>
+                  <button id="btn-regen-seed" class="k-btn k-btn-secondary compact" type="button">Regenerate</button>
+                </div>
+              </div>
+              <div id="create-seed-grid" class="seed-cols-3" aria-live="polite">
+                <div class="seed-col" id="seed-col-1"></div>
+                <div class="seed-col" id="seed-col-2"></div>
+                <div class="seed-col" id="seed-col-3"></div>
+              </div>
+            </div>
+
+            <!-- Collapsible Advanced Seed Options -->
+            <div id="create-advanced-box" class="sub-box vstack gap-12 hidden">
+              <div class="vstack gap-6">
+                <span class="k-label">Seed Mnemonic Format</span>
+                <div class="hstack wrap gap-8">
+                  <button type="button" id="create-fmt-bip39" class="k-chip active">24-Word BIP-39 (Default · Hardware Compatible)</button>
+                  <button type="button" id="create-fmt-pgp33" class="k-chip">33-Word Decred PGP (Decrediton / dcrwallet)</button>
+                </div>
+              </div>
+              <div id="create-bip39-pass-wrap" class="vstack gap-8">
+                <div class="grid-2">
+                  <div>
+                    <label class="k-label" for="create-bip39-pass">BIP-39 Seed Passphrase (Optional 25th Word)</label>
+                    <input id="create-bip39-pass" class="k-input" type="password" autocomplete="off" placeholder="Optional — leave blank for standard 24-word seed">
+                  </div>
+                  <div>
+                    <label class="k-label" for="create-bip39-pass-confirm">Confirm BIP-39 Passphrase</label>
+                    <input id="create-bip39-pass-confirm" class="k-input" type="password" autocomplete="off" placeholder="Re-enter BIP-39 passphrase if set">
+                  </div>
+                </div>
+                <div class="text-muted">Mixed cryptographically into your BIP-39 seed (compatible with Trezor &amp; Ledger). Unlike your local encryption passphrase below, a forgotten BIP-39 passphrase cannot be recovered.</div>
+              </div>
+              <div id="create-pgp-note" class="text-muted hidden">Classic 33-word Decred PGP wordlist encoding 256-bit entropy directly (compatible with dcrwallet and Decrediton; does not use a BIP-39 seed passphrase).</div>
+            </div>
+
+            <!-- 2-Word Confirmation Quiz (matching desktop launcher.slint) -->
+            <div class="grid-2">
+              <div>
+                <label class="k-label" id="confirm-label-1" for="confirm-word-1">Confirm Word #4</label>
+                <input id="confirm-word-1" class="k-input mono" type="text" placeholder="Type word #4" autocomplete="off">
+              </div>
+              <div>
+                <label class="k-label" id="confirm-label-2" for="confirm-word-2">Confirm Word #19</label>
+                <input id="confirm-word-2" class="k-input mono" type="text" placeholder="Type word #19" autocomplete="off">
+              </div>
+            </div>
+
+            <!-- Private Passphrase -->
+            <div class="grid-2">
+              <div>
+                <label class="k-label" for="create-pass">Private Passphrase (encrypts spending keys)</label>
+                <input id="create-pass" class="k-input" type="password" autocomplete="new-password" required minlength="6" placeholder="Enter passphrase">
+              </div>
+              <div>
+                <label class="k-label" for="create-pass-confirm">Confirm Passphrase</label>
+                <input id="create-pass-confirm" class="k-input" type="password" autocomplete="new-password" required minlength="6" placeholder="Re-enter passphrase">
+              </div>
+            </div>
+
+            <button id="btn-create-submit" class="k-btn k-btn-primary k-btn-full" type="submit">Create Wallet &amp; Start SPV Sync</button>
+          </form>
+
+          <!-- MODE 2: Restore Seed -->
+          <form id="launcher-pane-2" class="vstack gap-14 hidden" autocomplete="off">
+            <div class="grid-2">
+              <div>
+                <label class="k-label" for="restore-name">Wallet Name</label>
+                <input id="restore-name" class="k-input" type="text" value="Restored Wallet" required maxlength="48">
+              </div>
+              <div>
+                <span class="k-label">Network</span>
+                <div class="hstack gap-6" id="restore-net-chips">
+                  <button type="button" class="k-chip active" data-restore-net="mainnet">Mainnet</button>
+                  <button type="button" class="k-chip" data-restore-net="testnet">Testnet3</button>
+                  <button type="button" class="k-chip" data-restore-net="simnet">Simnet</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="vstack gap-6">
+              <div class="hstack between gap-10">
+                <label class="k-label" for="restore-seed-input">Recovery Seed (24-Word BIP-39, 33-Word Decred PGP, or Hex)</label>
+                <div class="hstack gap-8">
+                  <span id="restore-seed-badge" class="k-pill">Paste words</span>
+                  <button id="btn-toggle-restore-adv" class="k-btn k-btn-ghost compact" type="button">BIP-39 Passphrase ▾</button>
+                </div>
+              </div>
+              <textarea id="restore-seed-input" class="k-textarea" rows="3" placeholder="Paste 24-word BIP-39 phrase, 33-word Decred PGP phrase, or 64-char hex seed..."></textarea>
+            </div>
+
+            <div id="restore-advanced-box" class="hidden">
+              <label class="k-label" for="restore-bip39-pass">BIP-39 Seed Passphrase (Optional 25th Word — BIP-39 seeds only)</label>
+              <input id="restore-bip39-pass" class="k-input" type="password" autocomplete="off" placeholder="Leave blank unless this BIP-39 seed was created with a passphrase">
+            </div>
+
+            <div>
+              <label class="k-label" for="restore-birthday">Wallet Birthday — Date or Block Height (Optional — speeds up initial SPV rescan)</label>
+              <input id="restore-birthday" class="k-input mono" type="text" placeholder="YYYY-MM-DD (e.g. 2025-04-15) or block height (e.g. 950000)">
+            </div>
+
+            <div class="grid-2">
+              <div>
+                <label class="k-label" for="restore-pass">New Private Passphrase</label>
+                <input id="restore-pass" class="k-input" type="password" autocomplete="new-password" required minlength="6" placeholder="Enter passphrase">
+              </div>
+              <div>
+                <label class="k-label" for="restore-pass-confirm">Confirm Passphrase</label>
+                <input id="restore-pass-confirm" class="k-input" type="password" autocomplete="new-password" required minlength="6" placeholder="Re-enter passphrase">
+              </div>
+            </div>
+
+            <button id="btn-restore-submit" class="k-btn k-btn-primary k-btn-full" type="submit">Restore Wallet &amp; Discover Accounts</button>
+          </form>
+
+          <!-- MODE 3: Import .redb Backup -->
+          <form id="launcher-pane-3" class="vstack gap-14 hidden" autocomplete="off">
+            <div class="grid-2">
+              <div>
+                <label class="k-label" for="import-name">Wallet Name</label>
+                <input id="import-name" class="k-input" type="text" value="Imported Koban" required maxlength="48">
+              </div>
+              <div>
+                <span class="k-label">Network</span>
+                <div class="hstack gap-6" id="import-net-chips">
+                  <button type="button" class="k-chip active" data-import-net="mainnet">Mainnet</button>
+                  <button type="button" class="k-chip" data-import-net="testnet">Testnet3</button>
+                  <button type="button" class="k-chip" data-import-net="simnet">Simnet</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="import-dropzone" class="drop-zone" tabindex="0" role="button">
+              <div class="text-primary"><strong>Drop a desktop or web .redb wallet backup here, or click to select</strong></div>
+              <div id="import-file-label" class="text-secondary">Verified locally via purse-udb before opening into OPFS</div>
+              <input id="import-file-input" type="file" accept=".redb,.db,application/octet-stream" class="hidden">
+            </div>
+
+            <button id="btn-import-submit" class="k-btn k-btn-primary k-btn-full" type="submit" disabled>Verify &amp; Open .redb Wallet</button>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ========================================================
+       MAIN WALLET SHELL (Floating Rail Island + Open Borderless Canvas)
+       ======================================================== -->
+  <div id="app-root" class="app-shell hidden">
+    <!-- Floating Frosted-Glass Left Navigation Island (app.slint:739-1067) -->
+    <aside class="koban-rail" aria-label="Wallet navigation">
+      <div class="vstack gap-12">
+        <!-- Brand + Collapse Toggle -->
+        <div class="rail-brand-expanded">
+          <div class="hstack gap-10">
+            <img class="koban-logo-48" data-koban-logo src="../assets/images/koban-logo.svg" alt="Decred Koban">
+            <div class="vstack">
+              <strong class="text-primary">Decred Koban</strong>
+              <span class="text-muted">Sovereign Wallet</span>
+            </div>
+          </div>
+          <button id="btn-collapse-rail" class="rail-collapse-btn" type="button" title="Collapse navigation rail (Ctrl+B)" aria-label="Collapse navigation rail">
+            <svg class="ico ico-16" aria-hidden="true"><use href="#ico-chevrons-left"/></svg>
+          </button>
+        </div>
+
+        <div class="rail-brand-collapsed">
+          <img class="koban-logo-40" data-koban-logo src="../assets/images/koban-logo.svg" alt="Decred Koban">
+          <button id="btn-expand-rail" class="rail-collapse-btn expand" type="button" title="Expand navigation rail (Ctrl+B)" aria-label="Expand navigation rail">
+            <svg class="ico ico-16" aria-hidden="true"><use href="#ico-chevrons-right"/></svg>
+          </button>
+        </div>
+
+        <!-- Wallet Switcher Pill -->
+        <button id="btn-switch-wallet" class="wallet-switcher-pill" type="button" title="Switch or manage wallets">
+          <span class="hstack gap-8 stretch">
+            <span class="k-dot tone-mint"></span>
+            <span id="rail-wallet-name" class="ws-name elide">Main Wallet</span>
+          </span>
+          <span class="text-muted">▾</span>
+        </button>
+
+        <!-- Primary 7 Destinations -->
+        <nav class="rail-nav-list" aria-label="Primary routes">
+          <button class="nav-row active" type="button" data-route="0">
+            <span class="nav-row-left">
+              <svg class="ico" aria-hidden="true"><use href="#ico-overview"/></svg>
+              <span class="nav-row-label">Overview</span>
+            </span>
+            <span class="nav-row-meta"><span class="nav-shortcut">^1</span></span>
+          </button>
+          <button class="nav-row" type="button" data-route="1">
+            <span class="nav-row-left">
+              <svg class="ico" aria-hidden="true"><use href="#ico-transactions"/></svg>
+              <span class="nav-row-label">Transactions</span>
+            </span>
+            <span class="nav-row-meta"><span class="nav-shortcut">^2</span></span>
+          </button>
+          <button class="nav-row privacy-route" id="nav-row-privacy" type="button" data-route="2">
+            <span class="nav-row-left">
+              <svg class="ico" aria-hidden="true"><use href="#ico-privacy"/></svg>
+              <span class="nav-row-label">Privacy</span>
+            </span>
+            <span class="nav-row-meta">
+              <span id="rail-mix-dot" class="k-dot size-8 tone-mint pulsing hidden"></span>
+              <span id="rail-mix-hint" class="nav-shortcut">^3</span>
+            </span>
+          </button>
+          <button class="nav-row" type="button" data-route="3">
+            <span class="nav-row-left">
+              <svg class="ico" aria-hidden="true"><use href="#ico-staking"/></svg>
+              <span class="nav-row-label">Staking</span>
+            </span>
+            <span class="nav-row-meta"><span class="nav-shortcut">^4</span></span>
+          </button>
+          <button class="nav-row" type="button" data-route="4">
+            <span class="nav-row-left">
+              <svg class="ico" aria-hidden="true"><use href="#ico-governance"/></svg>
+              <span class="nav-row-label">Governance</span>
+            </span>
+            <span class="nav-row-meta">
+              <span id="rail-gov-badge" class="nav-badge-count hidden">0</span>
+              <span id="rail-gov-hint" class="nav-shortcut">^5</span>
+            </span>
+          </button>
+          <button class="nav-row" type="button" data-route="5">
+            <span class="nav-row-left">
+              <svg class="ico" aria-hidden="true"><use href="#ico-accounts"/></svg>
+              <span class="nav-row-label">Accounts</span>
+            </span>
+            <span class="nav-row-meta"><span class="nav-shortcut">^6</span></span>
+          </button>
+          <button class="nav-row" type="button" data-route="6">
+            <span class="nav-row-left">
+              <svg class="ico" aria-hidden="true"><use href="#ico-timestamp"/></svg>
+              <span class="nav-row-label">Timestamps</span>
+            </span>
+            <span class="nav-row-meta"><span class="nav-shortcut">^7</span></span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Bottom Utility Cluster -->
+      <div class="vstack gap-6">
+        <div class="divider-h"></div>
+        <button class="nav-row" type="button" data-route="7">
+          <span class="nav-row-left">
+            <svg class="ico" aria-hidden="true"><use href="#ico-tools"/></svg>
+            <span class="nav-row-label">Tools</span>
+          </span>
+          <span class="nav-row-meta"><span class="nav-shortcut">^8</span></span>
+        </button>
+        <button class="nav-row" type="button" data-route="8">
+          <span class="nav-row-left">
+            <svg class="ico" aria-hidden="true"><use href="#ico-settings"/></svg>
+            <span class="nav-row-label">Settings</span>
+          </span>
+          <span class="nav-row-meta"><span class="nav-shortcut">^9</span></span>
+        </button>
+
+        <!-- Bottom Sync Status Pill with 2px Liquid-Glass Hairline -->
+        <button id="rail-sync-pill" class="rail-sync-pill" type="button" title="Open Sync & Endpoint Settings">
+          <span id="rail-sync-dot" class="k-dot"></span>
+          <span id="rail-sync-label" class="rail-sync-text elide">SPV · Connecting…</span>
+          <span class="rail-sync-track" aria-hidden="true"><span id="rail-sync-fill" class="rail-sync-fill"></span></span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Open Borderless Main Workspace Area -->
+    <div class="workspace">
+      <header class="open-header">
+        <h1 class="open-header-title">
+          <span id="view-title">Overview</span>
+          <span id="demo-pill" class="k-pill tone-gold hidden">Interactive Demo</span>
+        </h1>
+
+        <div class="hstack gap-8">
+          <button id="btn-open-palette" class="header-ctrl" type="button" title="Quick Actions (Ctrl+K)">
+            <svg class="ico ico-sm" aria-hidden="true"><use href="#ico-search"/></svg>
+            <span>Quick Actions</span>
+            <span class="kbd-chip">^K</span>
+          </button>
+
+          <button id="btn-privacy-mask" class="header-ctrl icon-only" type="button" title="Hide / Show Balances (Ctrl+H)" aria-label="Toggle balance visibility">
+            <svg id="ico-eye-open" class="ico" aria-hidden="true"><use href="#ico-eye"/></svg>
+            <svg id="ico-eye-closed" class="ico hidden" aria-hidden="true"><use href="#ico-eye-off"/></svg>
+          </button>
+
+          <button id="btn-lock-toggle" class="header-ctrl locked-danger" type="button" title="Lock / Unlock Wallet (Ctrl+L)">
+            <svg id="ico-hdr-lock" class="ico" aria-hidden="true"><use href="#ico-lock"/></svg>
+            <svg id="ico-hdr-unlock" class="ico text-mint hidden" aria-hidden="true"><use href="#ico-unlock"/></svg>
+            <span id="lock-toggle-label">Locked</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="route-scroll">
+        <!-- ==================================================
+             ROUTE 0: OVERVIEW (overview.slint)
+             ================================================== -->
+        <section id="route-0" class="view-pane">
+          <!-- Hero Balance Card with Watermark, Split-Decimal Typography & Allocation Bar -->
+          <div class="k-card gold-accent">
+            <div class="gold-top-rim" aria-hidden="true"></div>
+            <img class="hero-watermark" src="../assets/images/koban-watermark.svg" alt="" aria-hidden="true">
+            <div class="k-pad-24 vstack gap-18">
+              <div class="hstack between wrap gap-16">
+                <div class="vstack gap-4">
+                  <span class="text-secondary">Total Balance</span>
+                  <div id="ov-total-split" class="split-bal hero">
+                    <span class="sb-whole">0</span><span class="sb-frac">.0000</span><span class="sb-unit">DCR</span>
+                  </div>
+                  <div id="ov-fiat-line" class="text-muted tabular">≈ $0.00 USD</div>
+                </div>
+                <div class="hstack gap-10">
+                  <button class="k-btn k-btn-primary" type="button" data-open-tx="1">Send</button>
+                  <button class="k-btn k-btn-secondary" type="button" data-open-tx="2">Receive</button>
+                  <button class="k-btn k-btn-secondary" type="button" data-goto-route="3">Buy Tickets</button>
+                </div>
+              </div>
+
+              <div class="alloc-bar" aria-label="Balance allocation bar">
+                <div id="ov-bar-spendable" class="alloc-seg spendable"></div>
+                <div id="ov-bar-staked" class="alloc-seg staked"></div>
+                <div id="ov-bar-mixing" class="alloc-seg mixing"></div>
+              </div>
+
+              <div class="hstack wrap gap-32">
+                <div class="hstack gap-8">
+                  <span class="k-dot size-8 tone-mint"></span>
+                  <div class="vstack">
+                    <span class="text-secondary">Spendable</span>
+                    <div id="ov-spendable-split" class="split-bal md">
+                      <span class="sb-whole">0</span><span class="sb-frac">.00</span><span class="sb-unit">DCR</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="hstack gap-8">
+                  <span class="k-dot size-8 tone-gold"></span>
+                  <div class="vstack">
+                    <span class="text-secondary">Staked</span>
+                    <div id="ov-staked-split" class="split-bal md">
+                      <span class="sb-whole">0</span><span class="sb-frac">.00</span><span class="sb-unit">DCR</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="hstack gap-8">
+                  <span class="k-dot size-8 tone-cobalt"></span>
+                  <div class="vstack">
+                    <span class="text-secondary">Mixing / Immature</span>
+                    <div id="ov-mixing-split" class="split-bal md">
+                      <span class="sb-whole">0</span><span class="sb-frac">.00</span><span class="sb-unit">DCR</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Smart Automation Bento Strip (3 Interactive Cards) -->
+          <div class="grid-3">
+            <div class="k-card interactive" data-goto-route="2" role="button" tabindex="0">
+              <div class="k-pad-18 vstack gap-10">
+                <div class="hstack between">
+                  <span class="text-secondary">Privacy Mixing</span>
+                  <span id="ov-mix-pill" class="k-pill"><span class="k-dot size-6"></span><span>Paused</span></span>
+                </div>
+                <div class="hstack between gap-12">
+                  <div class="vstack gap-4">
+                    <strong id="ov-mix-pct" class="bento-big tabular">0% Mixed</strong>
+                    <span class="text-muted">Auto-mixing change · StakeShuffle</span>
+                  </div>
+                  <div class="ring-gauge mini">
+                    <svg viewBox="0 0 100 100" aria-hidden="true">
+                      <circle class="ring-track" cx="50" cy="50" r="41" stroke-width="10"/>
+                      <circle id="ov-mix-ring-fill" class="ring-fill" cx="50" cy="50" r="41" stroke-width="10" stroke-dasharray="257.61" stroke-dashoffset="257.61"/>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="k-card interactive" data-goto-route="3" role="button" tabindex="0">
+              <div class="k-pad-18 vstack gap-10">
+                <div class="hstack between">
+                  <span class="text-secondary">Auto-Staking</span>
+                  <span id="ov-stake-pill" class="k-pill">Paused</span>
+                </div>
+                <div class="vstack gap-4">
+                  <strong id="ov-live-tickets" class="bento-big tabular">0 Live Tickets</strong>
+                  <span id="ov-reserve-sub" class="text-muted tabular">500.00 DCR liquid reserve · VSP Healthy</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="k-card interactive" data-goto-route="4" role="button" tabindex="0">
+              <div class="k-pad-18 vstack gap-10">
+                <div class="hstack between">
+                  <span class="text-secondary">Governance</span>
+                  <span id="ov-gov-pill" class="k-pill tone-mint">Up to date</span>
+                </div>
+                <div class="vstack gap-4">
+                  <strong id="ov-gov-votes" class="bento-big tabular">0 Eligible Votes</strong>
+                  <span id="ov-gov-sub" class="text-muted">Politeia proposals awaiting vote →</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom 58% / 42% Split: Recent Activity + Interactive Staking Rewards Curve -->
+          <div class="overview-bottom-split">
+            <div class="k-card">
+              <div class="k-pad-20 vstack gap-12">
+                <div class="hstack between">
+                  <strong class="text-primary">Recent Activity</strong>
+                  <button class="k-btn k-btn-ghost compact" type="button" data-open-tx="0">View All</button>
+                </div>
+                <div id="ov-recent-list" class="vstack"></div>
+              </div>
+            </div>
+
+            <div class="k-card">
+              <div class="k-pad-20 vstack gap-12">
+                <div class="hstack between gap-8">
+                  <strong class="text-primary">Staking Rewards</strong>
+                  <div class="k-seg compact" id="seg-chart-range" data-seg-count="4">
+                    <div class="k-seg-thumb"></div>
+                    <button type="button" class="k-seg-btn" data-seg-idx="0">30D</button>
+                    <button type="button" class="k-seg-btn active" data-seg-idx="1">90D</button>
+                    <button type="button" class="k-seg-btn" data-seg-idx="2">1Y</button>
+                    <button type="button" class="k-seg-btn" data-seg-idx="3">ALL</button>
+                  </div>
+                </div>
+
+                <strong id="ov-rewards-headline" class="rewards-big tabular">+0.00 DCR (90d)</strong>
+
+                <div class="chart-stage" id="reward-chart-stage">
+                  <svg class="chart-svg" viewBox="0 0 300 120" preserveAspectRatio="none" role="img" aria-label="Staking rewards curve">
+                    <defs>
+                      <linearGradient id="kobanRewardGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" class="chart-stop-top"/>
+                        <stop offset="100%" class="chart-stop-bot"/>
+                      </linearGradient>
+                    </defs>
+                    <line class="chart-grid-line" x1="0" y1="22" x2="300" y2="22"/>
+                    <line class="chart-grid-line" x1="0" y1="60" x2="300" y2="60"/>
+                    <line class="chart-grid-line" x1="0" y1="98" x2="300" y2="98"/>
+                    <path id="chart-area-path" fill="url(#kobanRewardGrad)" d="M 0 108 L 294 108 L 294 120 L 0 120 Z"/>
+                    <path id="chart-line-path" class="chart-line-path" d="M 0 108 L 294 108"/>
+                    <line id="chart-crosshair" class="chart-crosshair" x1="294" y1="6" x2="294" y2="114"/>
+                  </svg>
+                  <div id="chart-bead-dot" class="chart-bead-dot" aria-hidden="true"></div>
+                  <div id="chart-tooltip" class="chart-tooltip tabular">
+                    <span id="chart-tip-date" class="text-secondary">Now</span>
+                    <span class="text-muted">·</span>
+                    <strong id="chart-tip-val" class="text-gold">+0.00 DCR</strong>
+                  </div>
+                </div>
+
+                <div class="hstack between text-muted">
+                  <span id="chart-axis-start">90d ago</span>
+                  <span>Hover curve to inspect</span>
+                  <span>Now</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================================================
+             ROUTE 1: TRANSACTIONS (transactions.slint)
+             ================================================== -->
+        <section id="route-1" class="view-pane hidden">
+          <!-- Top Segmented Mode Bar + Contextual Controls -->
+          <div class="hstack between wrap gap-14">
+            <div class="k-seg" id="seg-tx-mode" data-seg-count="3">
+              <div class="k-seg-thumb"></div>
+              <button type="button" class="k-seg-btn active" data-seg-idx="0">Activity</button>
+              <button type="button" class="k-seg-btn" data-seg-idx="1">Send DCR</button>
+              <button type="button" class="k-seg-btn" data-seg-idx="2">Receive DCR</button>
+            </div>
+
+            <div id="tx-ctx-0" class="hstack gap-8">
+              <input id="tx-search" class="k-input compact" type="search" placeholder="Search txid, address, or account...">
+              <button id="btn-export-csv" class="k-btn k-btn-secondary compact" type="button">Export CSV</button>
+            </div>
+
+            <div id="tx-ctx-1" class="hstack hidden">
+              <span id="send-account-pill" class="k-pill"><span class="k-dot size-6"></span><span>Account: default</span></span>
+            </div>
+
+            <div id="tx-ctx-2" class="hstack hidden">
+              <span id="receive-route-pill" class="k-pill"><span class="k-dot size-6"></span><span>Routing → Default Account</span></span>
+            </div>
+          </div>
+
+          <!-- TX MODE 0: Activity Ledger + Expandable Detail Drawer -->
+          <div id="tx-pane-0" class="vstack gap-18">
+            <div id="tx-detail-drawer" class="k-card gold-accent hidden">
+              <div class="gold-top-rim" aria-hidden="true"></div>
+              <div class="k-pad-20 vstack gap-12">
+                <div class="hstack between">
+                  <div class="hstack gap-10">
+                    <strong id="txd-title" class="text-primary">Transaction Details</strong>
+                    <span id="txd-status-pill" class="k-pill tone-mint"><span class="k-dot size-6 tone-mint"></span><span>Confirmed</span></span>
+                  </div>
+                  <button id="btn-close-txd" class="k-btn k-btn-ghost compact" type="button">Close</button>
+                </div>
+                <div class="grid-3">
+                  <div class="vstack gap-4">
+                    <span class="text-muted">Transaction Hash (TxID)</span>
+                    <span id="txd-txid" class="mono elide"></span>
+                  </div>
+                  <div class="vstack gap-4">
+                    <span class="text-muted">Amount / Fee</span>
+                    <strong id="txd-amount" class="tabular"></strong>
+                  </div>
+                  <div class="vstack gap-4">
+                    <span class="text-muted">Block / Account</span>
+                    <span id="txd-block" class="text-secondary"></span>
+                  </div>
+                </div>
+                <div id="txd-addr-box" class="sub-box hstack between gap-12 hidden">
+                  <div class="vstack gap-4 stretch">
+                    <span id="txd-addr-label" class="text-muted">Address / OP_RETURN</span>
+                    <span id="txd-addr-val" class="mono elide"></span>
+                  </div>
+                  <button id="btn-txd-copy-addr" class="k-btn k-btn-secondary compact" type="button">Copy Address</button>
+                </div>
+                <div class="hstack end gap-10">
+                  <a id="btn-txd-explorer" class="k-btn k-btn-secondary compact" href="#" target="_blank" rel="noopener">View on data.dcr.pw ↗</a>
+                  <button id="btn-txd-copy-hash" class="k-btn k-btn-secondary compact" type="button">Copy TxID</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="k-card">
+              <div class="k-pad-20 vstack gap-14">
+                <div class="hstack between wrap gap-12">
+                  <strong class="text-primary">Transaction History</strong>
+                  <div class="k-seg compact" id="seg-tx-filter" data-seg-count="5">
+                    <div class="k-seg-thumb"></div>
+                    <button type="button" class="k-seg-btn active" data-seg-idx="0">All</button>
+                    <button type="button" class="k-seg-btn" data-seg-idx="1">Sent</button>
+                    <button type="button" class="k-seg-btn" data-seg-idx="2">Received</button>
+                    <button type="button" class="k-seg-btn" data-seg-idx="3">Staking</button>
+                    <button type="button" class="k-seg-btn" data-seg-idx="4">Mixes</button>
+                  </div>
+                </div>
+                <div class="k-table-head cols-tx">
+                  <span>Type</span>
+                  <span>Timestamp</span>
+                  <span>Account</span>
+                  <span>Status</span>
+                  <span class="align-right">Amount</span>
+                </div>
+                <div id="tx-history-rows" class="vstack"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TX MODE 1: Focused Send DCR Composer -->
+          <div id="tx-pane-1" class="hidden">
+            <form id="send-form" class="k-card gold-accent">
+              <div class="gold-top-rim" aria-hidden="true"></div>
+              <div class="k-pad-24 vstack gap-16">
+                <div class="hstack between wrap gap-12">
+                  <div class="vstack gap-4">
+                    <strong class="text-primary">Send DCR</strong>
+                    <span class="text-secondary">Pre-sign fee estimation · Automatic StakeShuffle change protection</span>
+                  </div>
+                  <button class="k-btn k-btn-ghost compact" type="button" data-open-tx="0">View History →</button>
+                </div>
+
+                <div id="send-accounts-wrap" class="vstack gap-6">
+                  <span class="k-label">From Account</span>
+                  <div id="send-account-chips" class="hstack wrap gap-8"></div>
+                </div>
+
+                <div>
+                  <label class="k-label" for="send-recipient">Recipient Address or Payment URI</label>
+                  <input id="send-recipient" class="k-input mono" type="text" required placeholder="Ds... / Ts... or decred:<addr>?amount=...&op_return=...">
+                </div>
+
+                <div class="vstack gap-6">
+                  <div class="hstack between">
+                    <label class="k-label" for="send-amount">Amount (DCR)</label>
+                    <span id="send-available-label" class="text-muted tabular">Available: 0.0000 DCR</span>
+                  </div>
+                  <div class="hstack gap-8">
+                    <input id="send-amount" class="k-input mono stretch" type="text" placeholder="0.00">
+                    <button id="btn-send-max" class="k-btn k-btn-secondary" type="button">Max</button>
+                  </div>
+                </div>
+
+                <!-- Smart Routing Strip + Advanced OP_RETURN Disclosure -->
+                <div class="sub-box vstack gap-10">
+                  <div class="hstack between gap-12">
+                    <span id="send-routing-note" class="text-secondary">Spending from default · Live fee preview before broadcast</span>
+                    <button id="btn-send-adv" class="k-btn k-btn-ghost compact text-gold" type="button">Advanced ▾</button>
+                  </div>
+                  <div id="send-adv-fields" class="vstack gap-8 hidden">
+                    <div class="hstack between">
+                      <label class="k-label" for="send-op-return">OP_RETURN Data (optional UTF-8 or hex, ≤ 80 bytes)</label>
+                      <span id="send-op-bytes" class="mono text-muted">0/80 B</span>
+                    </div>
+                    <input id="send-op-return" class="k-input mono" type="text" maxlength="80" placeholder="Optional memo or hex payload (auto-filled from ?op_return=...)">
+                    <span class="text-muted">Supports decred: payment URIs, automatic change routing when Privacy is enabled, and pre-sign fee estimation.</span>
+                  </div>
+                </div>
+
+                <button id="btn-review-send" class="k-btn k-btn-primary k-btn-full" type="submit">Review &amp; Send</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- TX MODE 2: Branded Koban QR Medallion & Payment URI Builder -->
+          <div id="tx-pane-2" class="hidden">
+            <div class="k-card gold-accent">
+              <div class="gold-top-rim" aria-hidden="true"></div>
+              <div class="k-pad-26 hstack wrap gap-28">
+                <!-- Left: 214x214 High-Contrast QR Tile with Center Minted Koban Medallion -->
+                <div class="vstack center gap-10">
+                  <div class="qr-medallion-outer">
+                    <div class="qr-medallion-white">
+                      <img id="receive-qr-img" class="qr-medallion-img" alt="Decred Receive QR Code" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201%201%22%2F%3E">
+                      <div class="qr-medallion-badge" aria-hidden="true">
+                        <img class="koban-logo-34" data-koban-logo src="../assets/images/koban-logo.svg" alt="">
+                      </div>
+                    </div>
+                  </div>
+                  <span id="receive-qr-caption" class="text-muted">Standard Decred Address QR</span>
+                </div>
+
+                <!-- Right: Address, Request Amount & Live decred: URI -->
+                <div class="vstack gap-14 stretch">
+                  <div class="vstack gap-4">
+                    <strong class="text-primary">Receive DCR</strong>
+                    <span id="receive-subtitle" class="text-secondary">Fresh deposit address · Incoming DCR routes to your selected account.</span>
+                  </div>
+
+                  <div id="receive-accounts-wrap" class="hstack wrap gap-8"></div>
+
+                  <div class="vstack gap-6">
+                    <span class="k-label">Receive Address</span>
+                    <div class="code-panel" id="receive-address-text">—</div>
+                  </div>
+
+                  <div class="vstack gap-6">
+                    <div class="hstack between">
+                      <label class="k-label" for="receive-amount">Request Amount (Optional DCR)</label>
+                      <button id="btn-clear-recv-amt" class="k-btn k-btn-ghost compact text-gold hidden" type="button">Clear</button>
+                    </div>
+                    <input id="receive-amount" class="k-input mono" type="text" placeholder="0.00 (embeds ?amount= directly into QR &amp; URI)">
+                  </div>
+
+                  <div class="sub-box">
+                    <div id="receive-uri-text" class="mono text-gold elide">decred:—</div>
+                  </div>
+
+                  <div class="hstack wrap gap-8">
+                    <button id="btn-copy-uri" class="k-btn k-btn-primary compact flex-auto" type="button">Copy Payment URI</button>
+                    <button id="btn-copy-address" class="k-btn k-btn-secondary compact flex-auto" type="button">Copy Address</button>
+                    <button id="btn-save-qr" class="k-btn k-btn-secondary compact" type="button">Save QR…</button>
+                    <button id="btn-new-address" class="k-btn k-btn-secondary compact" type="button">New Address</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================================================
+             ROUTE 2: PRIVACY · STAKESHUFFLE (privacy.slint)
+             ================================================== -->
+        <section id="route-2" class="view-pane hidden">
+          <!-- Hero Ring + Folded Master Toggle + CoinJoin Routing Pipeline -->
+          <div class="k-card" id="privacy-hero-card">
+            <div class="gold-top-rim" aria-hidden="true"></div>
+            <div class="k-pad-24 vstack gap-18">
+              <div class="hstack between wrap gap-16">
+                <div class="vstack gap-4 stretch">
+                  <strong class="text-primary">Automatic StakeShuffle Privacy</strong>
+                  <span class="text-secondary">Quantum-resistant P2P CoinJoin (sntrup4591761 + purse-mixsolver) with automatic account routing.</span>
+                </div>
+                <div class="hstack gap-10">
+                  <button id="btn-enable-privacy-cta" class="k-btn k-btn-primary compact" type="button">Enable Automatic Privacy</button>
+                  <span id="privacy-master-pill" class="k-pill"><span class="k-dot size-6"></span><span>Auto-Mix: Off</span></span>
+                  <button id="toggle-auto-mix" class="k-toggle mint" type="button" role="switch" aria-checked="false" aria-label="Toggle automatic StakeShuffle privacy"></button>
+                </div>
+              </div>
+
+              <div class="divider-h"></div>
+
+              <div class="privacy-hero-split">
+                <!-- Left: 132px Radial Ring + Split-Decimal Mixed/Unmixed -->
+                <div class="hstack gap-24">
+                  <div class="ring-gauge hero">
+                    <svg viewBox="0 0 100 100" aria-hidden="true">
+                      <circle class="ring-track" cx="50" cy="50" r="41" stroke-width="8.5"/>
+                      <circle id="priv-ring-fill" class="ring-fill" cx="50" cy="50" r="41" stroke-width="8.5" stroke-dasharray="257.61" stroke-dashoffset="257.61"/>
+                    </svg>
+                    <div class="ring-center">
+                      <span id="priv-ring-pct" class="ring-pct tabular">0%</span>
+                      <span class="ring-sub">Private Balance</span>
+                    </div>
+                  </div>
+                  <div class="vstack gap-14">
+                    <div class="vstack gap-4">
+                      <span class="hstack gap-8"><span class="k-dot size-8 tone-mint"></span><span class="text-secondary">Mixed</span></span>
+                      <div id="priv-mixed-split" class="split-bal lg unit-mint">
+                        <span class="sb-whole">0</span><span class="sb-frac">.00</span><span class="sb-unit">DCR</span>
+                      </div>
+                    </div>
+                    <div class="vstack gap-4">
+                      <span class="hstack gap-8"><span class="k-dot size-8 tone-gold"></span><span class="text-secondary">Unmixed Queue</span></span>
+                      <div id="priv-unmixed-split" class="split-bal lg">
+                        <span class="sb-whole">0</span><span class="sb-frac">.00</span><span class="sb-unit">DCR</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="divider-v" aria-hidden="true"></div>
+
+                <!-- Right: Live CoinJoin Routing Pipeline -->
+                <div class="vstack gap-12">
+                  <div class="hstack between">
+                    <span class="text-muted"><strong>LIVE COINJOIN ROUTING PIPELINE</strong></span>
+                    <button id="btn-toggle-mapping" class="k-btn k-btn-ghost compact" type="button">Account mapping ▾</button>
+                  </div>
+                  <div class="routing-pipeline">
+                    <div class="route-box">
+                      <strong class="text-primary">Incoming</strong>
+                      <span class="text-muted">Fresh Addr</span>
+                    </div>
+                    <span class="route-arrow text-gold">→</span>
+                    <div class="route-box tone-gold">
+                      <strong class="text-gold">Unmixed #2</strong>
+                      <span class="text-secondary">+ Change</span>
+                    </div>
+                    <span class="route-arrow text-mint">→</span>
+                    <div class="route-box tone-mint">
+                      <strong class="text-mint">StakeShuffle</strong>
+                      <span class="text-secondary">P2P Epoch</span>
+                    </div>
+                    <span class="route-arrow text-mint">→</span>
+                    <div class="route-box tone-mint-strong">
+                      <strong class="text-mint">Mixed #1</strong>
+                      <span class="text-secondary">Spend &amp; Stake</span>
+                    </div>
+                  </div>
+                  <div id="priv-mapping-note" class="text-muted hidden">
+                    Mixed: mixed (#1) · Unmixed/Change: unmixed (#2) · Default (#0) auto-drains into StakeShuffle · Wake Lock keeps active mix epochs awake in this tab.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Mix Epoch 4-Step Visualizer -->
+          <div class="k-card">
+            <div class="k-pad-22 vstack gap-18">
+              <div class="hstack between wrap gap-10">
+                <div class="hstack gap-10">
+                  <strong class="text-primary">Live Mix Epoch</strong>
+                  <span id="mix-epoch-label" class="text-muted mono">Epoch Idle</span>
+                </div>
+                <div class="hstack gap-8">
+                  <span id="wakelock-pill" class="k-pill">Wake Lock: Off</span>
+                  <button id="btn-demo-step-mix" class="k-btn k-btn-primary compact hidden" type="button">Step Epoch</button>
+                </div>
+              </div>
+
+              <div class="mix-stepper" id="mix-stepper">
+                <div class="mix-step" data-step="0">
+                  <div class="mix-step-circle" data-circle></div>
+                  <strong class="text-primary">1. Queue</strong>
+                  <span class="text-muted" data-step-sub>Idle</span>
+                </div>
+                <div class="mix-step-connector" data-conn="1"></div>
+                <div class="mix-step" data-step="1">
+                  <div class="mix-step-circle" data-circle></div>
+                  <strong class="text-primary">2. Pairings</strong>
+                  <span class="text-muted" data-step-sub>Pending</span>
+                </div>
+                <div class="mix-step-connector" data-conn="2"></div>
+                <div class="mix-step" data-step="2">
+                  <div class="mix-step-circle" data-circle></div>
+                  <strong class="text-primary">3. Mix Round</strong>
+                  <span class="text-muted" data-step-sub>Pending</span>
+                </div>
+                <div class="mix-step-connector" data-conn="3"></div>
+                <div class="mix-step" data-step="3">
+                  <div class="mix-step-circle" data-circle></div>
+                  <strong class="text-secondary">4. Broadcast</strong>
+                  <span class="text-muted" data-step-sub>Pending</span>
+                </div>
+              </div>
+
+              <div class="divider-h"></div>
+
+              <div class="hstack between wrap gap-12">
+                <div class="hstack gap-8">
+                  <span id="mixpool-dot" class="k-dot size-8"></span>
+                  <span id="mixpool-status-text" class="text-secondary">StakeShuffle mixer is idle.</span>
+                </div>
+                <button id="btn-mix-pause" class="k-btn k-btn-secondary compact" type="button">Resume</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent CoinJoin Mixes -->
+          <div class="k-card">
+            <div class="k-pad-20 vstack gap-12">
+              <strong class="text-primary">Recent CoinJoin Mixes</strong>
+              <div id="mix-tx-head" class="k-table-head cols-mix hidden">
+                <span>Timestamp</span>
+                <span>Type</span>
+                <span>Mix Details</span>
+                <span>Mixed Volume</span>
+                <span class="align-right">TxID</span>
+              </div>
+              <div id="mix-tx-rows" class="vstack"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================================================
+             ROUTE 3: STAKING (staking.slint)
+             ================================================== -->
+        <section id="route-3" class="view-pane hidden">
+          <!-- Auto-Staking Hero Card -->
+          <div class="k-card gold-accent">
+            <div class="gold-top-rim" aria-hidden="true"></div>
+            <div class="k-pad-22 vstack gap-16">
+              <div class="hstack between wrap gap-12">
+                <div class="vstack gap-4 stretch">
+                  <strong class="text-primary">Auto-Staking</strong>
+                  <span class="text-secondary">Automate Decred PoS ticket purchases from mixed funds while preserving your liquid reserve.</span>
+                </div>
+                <div class="hstack wrap gap-8">
+                  <span id="staking-vsp-pill" class="k-pill tone-mint clickable"><span class="k-dot size-6 tone-mint"></span><span>Auto-VSP · 1.5% fee · 99.98% uptime</span></span>
+                  <button id="btn-toggle-vsp-picker" class="k-btn k-btn-secondary compact" type="button">Choose VSP ▾</button>
+                  <button id="btn-buy-ticket-now" class="k-btn k-btn-primary compact" type="button">Buy Ticket Now</button>
+                </div>
+              </div>
+
+              <div class="divider-h"></div>
+
+              <div class="hstack between wrap gap-24">
+                <div class="vstack gap-6 stretch">
+                  <div class="hstack gap-10">
+                    <strong class="text-primary">Automatic Ticket Buyer</strong>
+                    <button id="toggle-auto-staking" class="k-toggle" type="button" role="switch" aria-checked="false" aria-label="Toggle automatic ticket buyer"></button>
+                  </div>
+                  <span class="text-secondary">Automatically buys tickets with mixed funds and pays VSP fees.</span>
+                </div>
+                <div class="vstack gap-4">
+                  <label class="k-label" for="staking-reserve-input">Liquid Reserve (DCR)</label>
+                  <div class="hstack gap-8">
+                    <input id="staking-reserve-input" class="k-input h36 mono" type="text" value="500.00">
+                    <button id="btn-save-reserve" class="k-btn k-btn-secondary compact" type="button">Save</button>
+                  </div>
+                  <span class="text-muted">Keep this amount spendable; stake the rest</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Collapsible VSP Picker -->
+          <div id="staking-vsp-card" class="k-card hidden">
+            <div class="k-pad-20 vstack gap-14">
+              <div class="hstack between wrap gap-12">
+                <div class="vstack gap-4 stretch">
+                  <strong class="text-primary">Voting Service Provider (VSP)</strong>
+                  <span class="text-secondary">Pick a public Decred VSP, stay on Auto-VSP for decentralized low-fee selection, or connect a custom vspd URL.</span>
+                </div>
+                <button id="btn-enable-auto-vsp" class="k-chip active" type="button">Auto-VSP (Recommended)</button>
+              </div>
+              <div id="vsp-list" class="vstack gap-6"></div>
+              <div class="divider-h"></div>
+              <div class="hstack gap-10">
+                <input id="custom-vsp-input" class="k-input h36 mono stretch" type="url" placeholder="Or enter a custom VSP URL: https://your-vsp.example.org">
+                <button id="btn-connect-custom-vsp" class="k-btn k-btn-secondary compact" type="button">Connect Custom VSP</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 KPI Cards -->
+          <div class="grid-4">
+            <div class="k-card">
+              <div class="k-pad-18 vstack gap-6">
+                <span class="text-secondary">Live Tickets</span>
+                <strong id="kpi-live-tickets" class="kpi-big tabular">0</strong>
+                <span id="kpi-staked-locked" class="text-muted tabular">0.00 DCR locked</span>
+              </div>
+            </div>
+            <div class="k-card">
+              <div class="k-pad-18 vstack gap-6">
+                <span class="text-secondary">Ticket Price</span>
+                <strong id="kpi-ticket-price" class="kpi-big tabular">224.35 DCR</strong>
+                <span id="kpi-next-window" class="text-muted">Next window · 144 blocks</span>
+              </div>
+            </div>
+            <div class="k-card">
+              <div class="k-pad-18 vstack gap-6">
+                <span class="text-secondary">Total Rewards</span>
+                <strong id="kpi-total-rewards" class="kpi-big tabular">+0.00 DCR</strong>
+                <span id="kpi-est-apy" class="text-mint">Est. 6.4% APY</span>
+              </div>
+            </div>
+            <div class="k-card">
+              <div class="k-pad-18 vstack gap-6">
+                <span class="text-secondary">VSP Fee Status</span>
+                <strong id="kpi-vsp-fees" class="kpi-big tabular">0 / 0 Paid</strong>
+                <span id="kpi-vsp-sub" class="text-mint">No live tickets</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- My Tickets Ledger -->
+          <div class="k-card">
+            <div class="k-pad-20 vstack gap-14">
+              <div class="hstack between wrap gap-12">
+                <strong class="text-primary">My Tickets</strong>
+                <div class="k-seg compact" id="seg-ticket-filter" data-seg-count="5">
+                  <div class="k-seg-thumb"></div>
+                  <button type="button" class="k-seg-btn active" data-seg-idx="0">All</button>
+                  <button type="button" class="k-seg-btn" data-seg-idx="1">Live</button>
+                  <button type="button" class="k-seg-btn" data-seg-idx="2">Immature</button>
+                  <button type="button" class="k-seg-btn" data-seg-idx="3">Voted</button>
+                  <button type="button" class="k-seg-btn" data-seg-idx="4">Revoked</button>
+                </div>
+              </div>
+              <div class="k-table-head cols-ticket">
+                <span>Status</span>
+                <span>Ticket Hash</span>
+                <span>Purchase Price</span>
+                <span>VSP</span>
+                <span>Fee Status</span>
+                <span class="align-right">Age</span>
+              </div>
+              <div id="tickets-rows" class="vstack"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================================================
+             ROUTE 4: GOVERNANCE (governance.slint)
+             ================================================== -->
+        <section id="route-4" class="view-pane hidden">
+          <div class="vstack gap-12">
+            <span class="text-secondary">Participate in Politeia proposals, consensus upgrades, and treasury spends with one click.</span>
+            <div class="hstack between wrap gap-12">
+              <div class="k-seg" id="seg-gov-tab" data-seg-count="3">
+                <div class="k-seg-thumb"></div>
+                <button type="button" class="k-seg-btn active" data-seg-idx="0">Politeia Proposals</button>
+                <button type="button" class="k-seg-btn" data-seg-idx="1">Consensus Agendas</button>
+                <button type="button" class="k-seg-btn" data-seg-idx="2">Treasury Spends</button>
+              </div>
+              <button id="btn-gov-refresh" class="k-btn k-btn-secondary compact" type="button">Sync Politeia</button>
+            </div>
+          </div>
+
+          <!-- TAB 0: 40% / 60% Politeia Master-Detail Reader -->
+          <div id="gov-pane-0" class="gov-master-detail">
+            <div id="gov-master-list" class="vstack gap-12"></div>
+            <div id="gov-detail-card" class="k-card"></div>
+          </div>
+
+          <!-- TAB 1: Consensus Agendas -->
+          <div id="gov-pane-1" class="vstack gap-12 hidden"></div>
+
+          <!-- TAB 2: Treasury Spends -->
+          <div id="gov-pane-2" class="vstack gap-12 hidden"></div>
+        </section>
+
+        <!-- ==================================================
+             ROUTE 5: ACCOUNTS (accounts.slint)
+             ================================================== -->
+        <section id="route-5" class="view-pane hidden">
+          <div class="k-card">
+            <form id="create-account-form" class="k-pad-18 hstack between wrap gap-12">
+              <div class="vstack gap-4 stretch">
+                <strong class="text-primary">BIP0044 Wallet Accounts</strong>
+                <span class="text-secondary">Koban manages mixed and unmixed accounts automatically; add, rename, or export extended public keys anytime.</span>
+              </div>
+              <div class="hstack gap-8">
+                <input id="new-account-name" class="k-input h36" type="text" placeholder="New account name..." required maxlength="32">
+                <button class="k-btn k-btn-primary compact" type="submit">Add Account</button>
+              </div>
+            </form>
+          </div>
+          <div id="accounts-list" class="vstack gap-14"></div>
+        </section>
+
+        <!-- ==================================================
+             ROUTE 6: TIMESTAMPS · DCRTIME (dcrtime.slint)
+             ================================================== -->
+        <section id="route-6" class="view-pane hidden">
+          <!-- Compact Single-Line Service Status Strip -->
+          <div class="dcrtime-strip">
+            <div class="hstack wrap gap-8">
+              <span class="k-pill tone-gold">time.decred.org:49152</span>
+              <span class="k-pill">Direct HTTPS · TLS</span>
+              <span class="k-pill">Local SHA-256 Only · 0 DCR Fee · Hourly Anchor</span>
+              <span id="dcrtime-strict-pill" class="k-pill tone-cobalt hidden">Strict Privacy · Offline Proof Only</span>
+            </div>
+            <button id="btn-dcrtime-refresh" class="k-btn k-btn-secondary compact" type="button">Refresh Pending</button>
+          </div>
+
+          <!-- Side-by-Side Timestamp & Verify Cards -->
+          <div class="grid-2">
+            <!-- Left: Timestamp File or SHA-256 -->
+            <div class="k-card gold-accent" id="dcrtime-dropzone">
+              <div class="gold-top-rim" aria-hidden="true"></div>
+              <div class="k-pad-22 vstack gap-14">
+                <div class="vstack gap-4">
+                  <strong class="text-primary">Timestamp File or SHA-256</strong>
+                  <span class="text-secondary">Select or drop any file to hash locally in streaming 64 KiB WASM chunks, or paste a 64-character SHA-256 digest for the next hourly Decred anchor.</span>
+                </div>
+                <div class="hstack gap-8">
+                  <input id="dcrtime-digest-input" class="k-input mono stretch" type="text" placeholder="Drop file or paste 64-char SHA-256 hex digest...">
+                  <button id="btn-dcrtime-pick" class="k-btn k-btn-secondary compact" type="button">Choose File…</button>
+                  <input id="dcrtime-file-input" type="file" class="hidden">
+                </div>
+                <div id="dcrtime-preview-box" class="sub-box vstack gap-6 hidden">
+                  <div class="hstack between gap-8">
+                    <strong id="dcrtime-prev-label" class="elide"></strong>
+                    <span id="dcrtime-prev-size" class="text-muted"></span>
+                  </div>
+                  <div class="hstack between gap-8">
+                    <span id="dcrtime-prev-digest" class="mono text-mint elide stretch"></span>
+                    <button id="btn-dcrtime-copy-prev" class="k-btn k-btn-secondary compact" type="button">Copy</button>
+                  </div>
+                </div>
+                <div class="hstack between gap-10">
+                  <span class="text-muted">Only the 32-byte SHA-256 digest is sent.</span>
+                  <button id="btn-dcrtime-submit" class="k-btn k-btn-primary compact" type="button">Timestamp on Decred</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Verify File, Digest, or Proof JSON -->
+            <div class="k-card">
+              <div class="k-pad-22 vstack gap-14">
+                <div class="vstack gap-4">
+                  <strong class="text-primary">Verify File, Digest, or Proof JSON</strong>
+                  <span class="text-secondary">Verify against dcrtime and cryptographically validate the Merkle inclusion branch locally, or paste an exported .dcrtime.json proof offline.</span>
+                </div>
+                <div class="hstack gap-8">
+                  <input id="dcrtime-verify-input" class="k-input mono stretch" type="text" placeholder="File, SHA-256 digest, or .dcrtime.json proof...">
+                  <button id="btn-dcrtime-verify-pick" class="k-btn k-btn-secondary compact" type="button">Choose File…</button>
+                  <input id="dcrtime-verify-file" type="file" class="hidden">
+                </div>
+                <div class="hstack between gap-10">
+                  <span class="text-muted">Merkle paths are verified locally in Rust WASM.</span>
+                  <button id="btn-dcrtime-verify" class="k-btn k-btn-secondary compact" type="button">Verify Timestamp</button>
+                </div>
+
+                <!-- Verification Verdict Card -->
+                <div id="dcrtime-verdict" class="verdict-box hidden">
+                  <div class="hstack gap-10">
+                    <span id="dcrtime-verdict-circle" class="verdict-circle">
+                      <svg class="ico ico-12" aria-hidden="true"><use href="#ico-check"/></svg>
+                    </span>
+                    <div class="vstack stretch">
+                      <strong id="dcrtime-verdict-title" class="text-primary elide"></strong>
+                      <span id="dcrtime-verdict-detail" class="text-secondary"></span>
+                    </div>
+                  </div>
+                  <div class="hstack between text-secondary mono">
+                    <span id="dcrtime-verdict-hash"></span>
+                    <span id="dcrtime-verdict-time"></span>
+                  </div>
+                  <div class="hstack end gap-8">
+                    <button id="btn-verdict-export" class="k-btn k-btn-secondary compact hidden" type="button">Export Proof</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Expandable Proof Detail Drawer -->
+          <div id="dcrtime-detail-drawer" class="k-card gold-accent hidden">
+            <div class="gold-top-rim" aria-hidden="true"></div>
+            <div class="k-pad-20 vstack gap-14">
+              <div class="hstack between wrap gap-10">
+                <div class="hstack gap-10">
+                  <strong id="dtd-label" class="text-primary">Proof</strong>
+                  <span id="dtd-status-pill" class="k-pill">Status</span>
+                  <span id="dtd-merkle-pill" class="k-pill tone-mint hidden">Merkle Proof Verified</span>
+                </div>
+                <button id="btn-close-dtd" class="k-btn k-btn-secondary compact" type="button">Close</button>
+              </div>
+              <div class="divider-h"></div>
+              <div class="grid-2">
+                <div class="vstack gap-4">
+                  <span class="text-muted">SHA-256 Digest</span>
+                  <span id="dtd-digest" class="mono elide"></span>
+                </div>
+                <div class="vstack gap-4">
+                  <span class="text-muted">Merkle Root / Anchor Tx</span>
+                  <span id="dtd-anchor" class="mono text-secondary elide"></span>
+                </div>
+              </div>
+              <div class="hstack end wrap gap-8">
+                <button id="btn-dtd-copy-hash" class="k-btn k-btn-secondary compact" type="button">Copy Hash</button>
+                <button id="btn-dtd-copy-json" class="k-btn k-btn-secondary compact" type="button">Copy Proof JSON</button>
+                <button id="btn-dtd-export" class="k-btn k-btn-primary compact" type="button">Export Proof (.json)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Timestamped Files & Proofs Ledger -->
+          <div class="k-card">
+            <div class="k-pad-20 vstack gap-14">
+              <div class="hstack between wrap gap-12">
+                <div class="hstack wrap gap-12">
+                  <strong class="text-primary">Timestamped Files &amp; Proofs</strong>
+                  <div class="k-seg compact" id="seg-dcrtime-filter" data-seg-count="3">
+                    <div class="k-seg-thumb"></div>
+                    <button type="button" class="k-seg-btn active" data-seg-idx="0">All</button>
+                    <button type="button" class="k-seg-btn" data-seg-idx="1">Anchored</button>
+                    <button type="button" class="k-seg-btn" data-seg-idx="2">Pending</button>
+                  </div>
+                </div>
+                <span id="dcrtime-count-label" class="text-muted">0 tracked items</span>
+              </div>
+              <div class="k-table-head cols-dcrtime">
+                <span>File / SHA-256 Digest</span>
+                <span>Server Receipt</span>
+                <span>Chain Anchor</span>
+                <span>Merkle Proof</span>
+                <span class="align-right">Status</span>
+              </div>
+              <div id="dcrtime-ledger-rows" class="vstack"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================================================
+             ROUTE 7: SECURITY & TOOLS (tools.slint)
+             ================================================== -->
+        <section id="route-7" class="view-pane hidden">
+          <div class="hstack">
+            <div class="k-seg" id="seg-tools-tab" data-seg-count="3">
+              <div class="k-seg-thumb"></div>
+              <button type="button" class="k-seg-btn active" data-seg-idx="0">Maintenance &amp; Backup</button>
+              <button type="button" class="k-seg-btn" data-seg-idx="1">Message Signing</button>
+              <button type="button" class="k-seg-btn" data-seg-idx="2">Diagnostics &amp; Logs</button>
+            </div>
+          </div>
+
+          <!-- TOOLS TAB 0: Maintenance & Backup -->
+          <div id="tools-pane-0" class="vstack gap-18">
+            <!-- Hero Live Verified Database Backup -->
+            <div class="k-card gold-accent">
+              <div class="gold-top-rim" aria-hidden="true"></div>
+              <div class="k-pad-22 hstack between wrap gap-20">
+                <div class="vstack gap-6 stretch">
+                  <div class="hstack wrap gap-10">
+                    <strong class="text-primary">Live Verified Database Backup</strong>
+                    <span id="tools-backup-pill" class="k-pill tone-mint"><span class="k-dot size-6 tone-mint"></span><span>Desktop-Compatible .redb</span></span>
+                  </div>
+                  <span class="text-secondary">Creates a compacted atomic wallet.redb snapshot via purse-store and verifies its full integrity — preserving accounts, labels, and state for desktop or web restore.</span>
+                </div>
+                <button id="btn-download-backup" class="k-btn k-btn-primary" type="button">Backup &amp; Verify Now</button>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <!-- Left: Validate Address & Change Private Passphrase -->
+              <div class="k-card">
+                <div class="k-pad-20 vstack gap-14">
+                  <div class="vstack gap-8">
+                    <strong class="text-primary">Validate Address</strong>
+                    <span class="text-secondary">Check Decred address checksum, active network match, and wallet ownership.</span>
+                    <div class="hstack gap-8">
+                      <input id="validate-addr-input" class="k-input mono stretch" type="text" placeholder="Ds... / Ts... / Ss...">
+                      <button id="btn-validate-addr" class="k-btn k-btn-secondary" type="button">Validate</button>
+                    </div>
+                    <div id="validate-addr-out" class="k-pill hidden"></div>
+                  </div>
+
+                  <div class="divider-h"></div>
+
+                  <form id="change-pass-form" class="vstack gap-8">
+                    <strong class="text-primary">Change Private Passphrase</strong>
+                    <span class="text-secondary">Re-encrypts private keys in wallet.redb with scrypt; passphrases are zeroized immediately.</span>
+                    <input id="chpass-old" class="k-input" type="password" autocomplete="current-password" required placeholder="Current passphrase">
+                    <div class="grid-2">
+                      <input id="chpass-new" class="k-input" type="password" autocomplete="new-password" required minlength="6" placeholder="New passphrase">
+                      <input id="chpass-confirm" class="k-input" type="password" autocomplete="new-password" required minlength="6" placeholder="Confirm new">
+                    </div>
+                    <button class="k-btn k-btn-secondary" type="submit">Update Passphrase</button>
+                  </form>
+                </div>
+              </div>
+
+              <!-- Right: Privacy-Aware UTXO Optimizer -->
+              <div class="k-card">
+                <div class="k-pad-20 vstack between gap-14">
+                  <div class="vstack gap-12">
+                    <div class="hstack between">
+                      <strong class="text-primary">UTXO Optimizer</strong>
+                      <span class="k-pill tone-mint"><span class="k-dot size-6 tone-mint"></span><span>Mixed Protected</span></span>
+                    </div>
+                    <div class="k-seg compact" id="seg-utxo-mode" data-seg-count="3">
+                      <div class="k-seg-thumb"></div>
+                      <button type="button" class="k-seg-btn active" data-seg-idx="0">Same-Address</button>
+                      <button type="button" class="k-seg-btn" data-seg-idx="1">Unmixable Dust</button>
+                      <button type="button" class="k-seg-btn" data-seg-idx="2">All Non-Mixed</button>
+                    </div>
+                    <p id="utxo-mode-desc" class="text-secondary">Merges only confirmed UTXOs sharing the exact same receive address in non-mixed accounts — zero new on-chain address linkage. Mixed StakeShuffle denominations are never touched.</p>
+                    <div id="utxo-link-confirm-row" class="hstack gap-10 hidden">
+                      <button id="toggle-utxo-link" class="k-toggle" type="button" role="switch" aria-checked="false" aria-label="Allow linking non-mixed addresses"></button>
+                      <span class="text-primary">Allow linking non-mixed addresses on-chain</span>
+                    </div>
+                  </div>
+                  <button id="btn-optimize-utxos" class="k-btn k-btn-secondary k-btn-full" type="button">Consolidate Same-Address UTXOs</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TOOLS TAB 1: Message Signing -->
+          <div id="tools-pane-1" class="grid-2 hidden">
+            <form id="sign-msg-form" class="k-card gold-accent">
+              <div class="gold-top-rim" aria-hidden="true"></div>
+              <div class="k-pad-22 vstack gap-14">
+                <strong class="text-primary">Sign Message</strong>
+                <span class="text-secondary">Sign any message with a wallet address (Base64 ECDSA compatible with Decrediton &amp; dcrctl).</span>
+                <input id="sign-msg-addr" class="k-input mono" type="text" required placeholder="Wallet address (Ds... / Ts...)">
+                <input id="sign-msg-text" class="k-input" type="text" required placeholder="Message to sign...">
+                <div class="hstack gap-8">
+                  <button class="k-btn k-btn-primary compact" type="submit">Sign Message</button>
+                  <button id="btn-copy-sig" class="k-btn k-btn-secondary compact hidden" type="button">Copy Signature</button>
+                </div>
+                <div id="sign-msg-out" class="code-panel text-mint hidden"></div>
+              </div>
+            </form>
+
+            <form id="verify-msg-form" class="k-card">
+              <div class="k-pad-22 vstack gap-14">
+                <strong class="text-primary">Verify Message</strong>
+                <span class="text-secondary">Cryptographically verify a Base64 message signature against any Decred address.</span>
+                <input id="verify-msg-addr" class="k-input mono" type="text" required placeholder="Signer address (Ds... / Ts...)">
+                <input id="verify-msg-text" class="k-input" type="text" required placeholder="Original message...">
+                <input id="verify-msg-sig" class="k-input mono" type="text" required placeholder="Base64 signature...">
+                <div class="hstack between gap-10">
+                  <button class="k-btn k-btn-secondary compact" type="submit">Verify Signature</button>
+                  <span id="verify-msg-out" class="k-pill hidden"></span>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <!-- TOOLS TAB 2: Diagnostics, Logs & Raw Tx Inspector -->
+          <div id="tools-pane-2" class="vstack gap-18 hidden">
+            <div class="k-card gold-accent">
+              <div class="gold-top-rim" aria-hidden="true"></div>
+              <div class="k-pad-22 vstack gap-14">
+                <div class="hstack between wrap gap-12">
+                  <div class="vstack gap-4 stretch">
+                    <strong class="text-primary">Network &amp; WASM Diagnostics</strong>
+                    <span class="text-secondary">Live status across Compact-Filter Web-SPV, /ws/p2p relay, StakeShuffle epochs, and OPFS .redb storage.</span>
+                  </div>
+                  <div class="hstack gap-8">
+                    <button id="btn-copy-logs" class="k-btn k-btn-ghost compact" type="button">Copy Logs</button>
+                    <button id="btn-refresh-logs" class="k-btn k-btn-secondary compact" type="button">Refresh Logs</button>
+                  </div>
+                </div>
+                <pre id="diag-logs-box" class="code-panel">Click Refresh Logs to inspect Web-SPV, StakeShuffle, and OPFS diagnostics.</pre>
+              </div>
+            </div>
+
+            <div class="k-card">
+              <div class="k-pad-22 vstack gap-12">
+                <strong class="text-primary">Decode &amp; Broadcast Raw Transaction</strong>
+                <span class="text-secondary">Inspect serialized Decred MsgTx hex locally in WASM before broadcasting.</span>
+                <textarea id="decode-tx-hex" class="k-textarea" rows="3" placeholder="Paste raw serialized MsgTx hex..."></textarea>
+                <div class="hstack gap-8">
+                  <button id="btn-decode-tx" class="k-btn k-btn-secondary compact" type="button">Decode Locally</button>
+                  <button id="btn-broadcast-tx" class="k-btn k-btn-primary compact" type="button">Broadcast to Network</button>
+                </div>
+                <pre id="decode-tx-out" class="code-panel hidden"></pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================================================
+             ROUTE 8: SETTINGS (settings.slint)
+             ================================================== -->
+        <section id="route-8" class="view-pane hidden">
+          <!-- Appearance (5-Theme KobanSegmentedBar) -->
+          <div class="k-card">
+            <div class="k-pad-20 vstack gap-14">
+              <div class="vstack gap-4">
+                <strong class="text-primary">Appearance</strong>
+                <span class="text-secondary">Choose between Obsidian &amp; Gold dark, Washi &amp; Ink light, Decred Modern, Decred Blue, and jet-black Stealth.</span>
+              </div>
+              <div class="hstack wrap">
+                <div class="k-seg" id="seg-theme-mode" data-seg-count="5">
+                  <div class="k-seg-thumb"></div>
+                  <button type="button" class="k-seg-btn active" data-seg-idx="0">Obsidian &amp; Gold</button>
+                  <button type="button" class="k-seg-btn" data-seg-idx="1">Washi &amp; Ink</button>
+                  <button type="button" class="k-seg-btn" data-seg-idx="2">Decred Modern</button>
+                  <button type="button" class="k-seg-btn" data-seg-idx="3">Decred Blue</button>
+                  <button type="button" class="k-seg-btn" data-seg-idx="4">Stealth</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chain Synchronization & OPFS Storage -->
+          <div class="k-card">
+            <form id="settings-endpoint-form" class="k-pad-20 vstack gap-14">
+              <div class="hstack between wrap gap-16">
+                <div class="vstack gap-4 stretch">
+                  <strong class="text-primary">Chain Synchronization</strong>
+                  <span class="text-secondary">Zero-address-leakage GCS v2 Compact-Filter Web-SPV verifying PoW headers and cfilter commitments locally in WASM.</span>
+                </div>
+                <span class="k-pill tone-mint"><span class="k-dot size-6 tone-mint"></span><span>Web-SPV · GCS v2</span></span>
+              </div>
+
+              <div class="hstack wrap gap-10">
+                <input id="settings-api-base" class="k-input h36 mono stretch" type="url" value="https://data.dcr.pw" required>
+                <button class="k-btn k-btn-primary compact" type="submit">Save &amp; Reconnect SPV</button>
+                <button id="btn-rescan-spv" class="k-btn k-btn-secondary compact" type="button">Rollback / Rescan</button>
+              </div>
+
+              <div class="divider-h"></div>
+
+              <div class="hstack between wrap gap-16">
+                <div class="vstack gap-4 stretch">
+                  <strong class="text-primary">Local Browser Storage (.redb)</strong>
+                  <span id="settings-storage-summary" class="text-secondary">Checking OPFS SyncAccessHandle &amp; origin persistence…</span>
+                </div>
+                <div class="hstack gap-8">
+                  <button id="btn-request-persist" class="k-btn k-btn-secondary compact" type="button">Request Persistent Storage</button>
+                  <button id="btn-delete-wallet" class="k-btn k-btn-danger compact" type="button">Delete Wallet</button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <!-- Network Privacy -->
+          <div class="k-card">
+            <div class="k-pad-20 vstack gap-16">
+              <div class="hstack between wrap gap-16">
+                <div class="vstack gap-4 stretch">
+                  <strong class="text-primary">External Block Explorer</strong>
+                  <span class="text-secondary">Used for transaction links in the detail drawer (disabled automatically in Strict Privacy Mode).</span>
+                </div>
+                <div class="k-seg compact" id="seg-explorer" data-seg-count="2">
+                  <div class="k-seg-thumb"></div>
+                  <button type="button" class="k-seg-btn active" data-seg-idx="0">data.dcr.pw (Default)</button>
+                  <button type="button" class="k-seg-btn" data-seg-idx="1">dcrdata.org</button>
+                </div>
+              </div>
+
+              <div class="divider-h"></div>
+
+              <div class="hstack between wrap gap-16">
+                <div class="vstack gap-4 stretch">
+                  <strong class="text-primary">Strict Privacy Mode</strong>
+                  <span class="text-secondary">Disable optional fiat exchange rates, Politeia sync, dcrtime HTTP calls, and external block explorer links.</span>
+                </div>
+                <div class="hstack gap-10">
+                  <button id="toggle-strict-privacy" class="k-toggle mint" type="button" role="switch" aria-checked="false" aria-label="Toggle Strict Privacy Mode"></button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- About & Licensing -->
+          <div class="k-card">
+            <div class="k-pad-22 hstack between wrap gap-16">
+              <div class="hstack gap-16">
+                <img class="koban-logo-48" data-koban-logo src="../assets/images/koban-logo.svg" alt="Decred Koban">
+                <div class="vstack gap-4">
+                  <strong class="text-primary">Decred Koban</strong>
+                  <span class="text-secondary">Version 0.1.0 · Pure Rust &amp; WebAssembly · Powered by dcr-purse &amp; dcroxide</span>
+                  <span class="text-muted">ISC License · Copyright (c) 2026 The Decred Koban developers</span>
+                </div>
+              </div>
+              <span class="k-pill tone-gold">ISC Open Source</span>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Compact Mobile Bottom Bar (< 820px) -->
+    <nav class="mobile-nav" aria-label="Mobile navigation">
+      <button class="mobile-nav-btn active" type="button" data-route="0">
+        <svg class="ico" aria-hidden="true"><use href="#ico-overview"/></svg><span>Home</span>
+      </button>
+      <button class="mobile-nav-btn" type="button" data-route="1">
+        <svg class="ico" aria-hidden="true"><use href="#ico-transactions"/></svg><span>Tx</span>
+      </button>
+      <button class="mobile-nav-btn" type="button" data-route="2">
+        <svg class="ico" aria-hidden="true"><use href="#ico-privacy"/></svg><span>Privacy</span>
+      </button>
+      <button class="mobile-nav-btn" type="button" data-route="3">
+        <svg class="ico" aria-hidden="true"><use href="#ico-staking"/></svg><span>Staking</span>
+      </button>
+      <button class="mobile-nav-btn" type="button" data-route="4">
+        <svg class="ico" aria-hidden="true"><use href="#ico-governance"/></svg><span>Gov</span>
+      </button>
+      <button class="mobile-nav-btn" type="button" data-route="8">
+        <svg class="ico" aria-hidden="true"><use href="#ico-settings"/></svg><span>Settings</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ========================================================
+       MODALS: CONFIRM SEND · UNLOCK · COMMAND PALETTE (app.slint)
+       ======================================================== -->
+  <div id="modal-send-confirm" class="modal-scrim hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-send-title">
+    <div class="k-card gold-accent modal-472">
+      <div class="gold-top-rim" aria-hidden="true"></div>
+      <div class="k-pad-24 vstack gap-14">
+        <strong id="confirm-send-title" class="text-primary">Confirm Transaction</strong>
+        <div class="sub-box vstack gap-8">
+          <div class="hstack between gap-12">
+            <span class="text-muted">Recipient</span>
+            <span id="cs-recipient" class="mono elide"></span>
+          </div>
+          <div class="hstack between gap-12">
+            <span class="text-muted">Amount</span>
+            <strong id="cs-amount" class="text-gold tabular"></strong>
+          </div>
+          <div class="hstack between gap-12">
+            <span class="text-muted">Estimated Fee</span>
+            <span id="cs-fee" class="text-secondary tabular"></span>
+          </div>
+          <div class="hstack between gap-12">
+            <span class="text-muted">Source Account</span>
+            <strong id="cs-account" class="text-mint"></strong>
+          </div>
+          <div id="cs-op-wrap" class="vstack gap-4 hidden">
+            <div class="divider-h"></div>
+            <span class="text-muted">Attached OP_RETURN Data (0 DCR)</span>
+            <span id="cs-op-return" class="mono text-gold"></span>
+          </div>
+        </div>
+        <div class="hstack end gap-10">
+          <button id="btn-cs-cancel" class="k-btn k-btn-secondary compact" type="button">Cancel</button>
+          <button id="btn-cs-confirm" class="k-btn k-btn-primary compact" type="button">Confirm &amp; Broadcast</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-unlock" class="modal-scrim hidden" role="dialog" aria-modal="true" aria-labelledby="unlock-title">
+    <form id="unlock-form" class="k-card gold-accent modal-432">
+      <div class="gold-top-rim" aria-hidden="true"></div>
+      <div class="k-pad-24 vstack gap-14">
+        <div class="vstack gap-4">
+          <strong id="unlock-title" class="text-primary">Unlock Wallet</strong>
+          <span class="text-secondary">Enter your private passphrase to unlock spending, mixing, and signing keys in memory.</span>
+        </div>
+        <input id="unlock-passphrase" class="k-input" type="password" autocomplete="current-password" required placeholder="Private passphrase">
+        <div id="unlock-error" class="text-danger hidden"></div>
+        <div class="hstack end gap-10">
+          <button id="btn-unlock-cancel" class="k-btn k-btn-secondary compact" type="button">Cancel</button>
+          <button class="k-btn k-btn-primary compact" type="submit">Unlock</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div id="modal-palette" class="modal-scrim top-aligned hidden" role="dialog" aria-modal="true" aria-label="Quick Actions Command Palette">
+    <div class="k-card gold-accent modal-560">
+      <div class="gold-top-rim" aria-hidden="true"></div>
+      <div class="vstack">
+        <div class="cmd-header">
+          <span class="cmd-prompt">❯</span>
+          <input id="palette-input" class="cmd-input" type="search" placeholder="Search actions, routes, or paste a decred: URI / address...">
+          <button id="btn-palette-esc" class="kbd-chip" type="button">ESC</button>
+        </div>
+        <div class="divider-h"></div>
+        <div id="palette-list" class="cmd-list"></div>
+        <div class="divider-h"></div>
+        <div class="cmd-footer">
+          <span>↑↓ Navigate &nbsp;&nbsp; ↵ Execute &nbsp;&nbsp; Esc Dismiss</span>
+          <span class="k-pill">Paste decred: URI or address</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Centered Frosted Toast with 3px Countdown Bar -->
+  <div id="koban-toast" class="k-toast hidden" role="status" aria-live="polite">
+    <div class="k-toast-body">
+      <div class="hstack gap-8 stretch">
+        <span id="koban-toast-dot" class="k-dot size-8 tone-mint"></span>
+        <span id="koban-toast-msg" class="text-primary"></span>
+      </div>
+      <button id="koban-toast-close" class="k-toast-close" type="button" aria-label="Dismiss notification">
+        <svg class="ico ico-sm" aria-hidden="true"><use href="#ico-close"/></svg>
+      </button>
+    </div>
+    <div class="k-toast-track"><div id="koban-toast-fill" class="k-toast-fill"></div></div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

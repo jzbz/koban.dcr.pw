@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js" data-theme="obsidian-gold">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="strict-origin">
+    <meta name="color-scheme" content="dark light">
+    <meta name="theme-color" content="#060911" id="metaThemeColor">
+    <!-- Apply saved theme and remove no-js before first paint -->
+    <script>
+        (function () {
+            var root = document.documentElement;
+            root.classList.remove('no-js');
+            var map = {
+                'obsidian-gold': '#060911',
+                'washi-ink': '#f3f1ea',
+                'decred-modern': '#000000',
+                'decred-blue': '#061133',
+                'stealth': '#000000'
+            };
+            try {
+                var saved = localStorage.getItem('koban-theme');
+                if (saved && map[saved]) {
+                    root.dataset.theme = saved;
+                    var meta = document.getElementById('metaThemeColor');
+                    if (meta) meta.setAttribute('content', map[saved]);
+                }
+            } catch (e) { }
+        })();
+    </script>
+
+    <title>Decred Koban — Pure-Rust Sovereign Desktop Wallet for Decred</title>
+    <meta name="description"
+        content="Decred Koban is a pure-Rust, Slint-powered desktop wallet for Decred built on dcr-purse and dcroxide, with zero-config SPV, managed full node, StakeShuffle CoinJoin, Auto-VSP staking, Politeia governance, dcrtime timestamping, Trezor and Ledger support, and built-in Arti Tor.">
+    <link rel="canonical" href="https://koban.dcr.pw/">
+
+    <!-- Icons & Manifest -->
+    <link rel="icon" type="image/svg+xml" href="assets/images/koban-logo.svg">
+    <link rel="alternate icon" type="image/x-icon" href="favicon.ico">
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/images/apple-touch-icon.png">
+    <link rel="manifest" href="site.webmanifest">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Decred Koban">
+    <meta property="og:url" content="https://koban.dcr.pw/">
+    <meta property="og:title" content="Decred Koban — Pure-Rust Sovereign Desktop Wallet">
+    <meta property="og:description"
+        content="Zero-config SPV or one-click managed dcroxide full node, StakeShuffle CoinJoin privacy, Auto-VSP staking, Politeia governance, dcrtime timestamping, hardware wallets, and built-in Arti Tor.">
+    <meta property="og:image" content="https://koban.dcr.pw/assets/images/og-image.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt"
+        content="Decred Koban — Pure-Rust Slint desktop wallet for Decred with SPV, StakeShuffle, Auto-VSP staking, Politeia governance, dcrtime, and built-in Arti Tor">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="https://koban.dcr.pw/">
+    <meta name="twitter:title" content="Decred Koban — Pure-Rust Sovereign Desktop Wallet">
+    <meta name="twitter:description"
+        content="Zero-config SPV or managed dcroxide full node, StakeShuffle CoinJoin, Auto-VSP staking, Politeia governance, dcrtime, Trezor & Ledger, and built-in Arti Tor.">
+    <meta name="twitter:image" content="https://koban.dcr.pw/assets/images/og-image.png">
+    <meta name="twitter:image:alt"
+        content="Decred Koban — Pure-Rust Slint desktop wallet for Decred">
+
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Decred Koban",
+        "softwareVersion": "0.1.0",
+        "operatingSystem": "Linux, macOS, Windows",
+        "applicationCategory": "FinanceApplication",
+        "license": "https://opensource.org/licenses/ISC",
+        "description": "A pure-Rust, Slint-powered desktop wallet for Decred built on dcr-purse and dcroxide with SPV, managed full node, StakeShuffle privacy, automated PoS staking, Politeia governance, dcrtime timestamping, hardware wallet signing, and embedded Arti Tor.",
+        "url": "https://koban.dcr.pw/",
+        "codeRepository": "https://github.com/jzbz/dcr-koban",
+        "image": "https://koban.dcr.pw/assets/images/og-image.png",
+        "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+        },
+        "author": {
+            "@type": "Organization",
+            "name": "The Decred Koban developers",
+            "url": "https://github.com/jzbz/dcr-koban"
+        }
+    }
+    </script>
+
+    <!-- Self-hosted Fonts -->
+    <link rel="preload" href="assets/fonts/sora-regular-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/sora-semibold-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/sora-bold-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+
+<body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+
+    <!-- Exact Desktop Slint Vector Icon Sprite + Marketing Icons -->
+    <svg class="svg-sprite" aria-hidden="true">
+        <symbol id="ico-ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+        </symbol>
+        <symbol id="ico-github" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C6.48 2 2 6.58 2 12.26c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49 0-.24-.01-.87-.01-1.71-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.9 1.57 2.35 1.12 2.92.86.09-.67.35-1.12.64-1.38-2.22-.26-4.55-1.14-4.55-5.07 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05A9.38 9.38 0 0 1 12 6.84c.85 0 1.71.12 2.51.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.64 1.03 2.76 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.6.69.49A10.26 10.26 0 0 0 22 12.26C22 6.58 17.52 2 12 2z" />
+        </symbol>
+        <symbol id="ico-overview" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5L12 3l9 7.5" /><path d="M5 9.5V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9.5" /><path d="M9.5 21v-6a1.5 1.5 0 0 1 1.5-1.5h2A1.5 1.5 0 0 1 14.5 15v6" />
+        </symbol>
+        <symbol id="ico-transactions" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 16L3 12l4-4" /><path d="M3 12h14" /><path d="M17 8l4 4-4 4" /><path d="M21 12H7" />
+        </symbol>
+        <symbol id="ico-privacy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2.5l7.5 3v5.8c0 4.9-3.2 9.1-7.5 10.4-4.3-1.3-7.5-5.5-7.5-10.4V5.5l7.5-3z" /><path d="M9.2 12.2l2 2 3.8-4" />
+        </symbol>
+        <symbol id="ico-staking" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <ellipse cx="12" cy="6" rx="7.5" ry="3" /><path d="M4.5 6v6c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3V6" /><path d="M4.5 12v6c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3v-6" />
+        </symbol>
+        <symbol id="ico-governance" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9l9-5 9 5" /><path d="M4 9h16" /><path d="M6 10v7" /><path d="M10 10v7" /><path d="M14 10v7" /><path d="M18 10v7" /><path d="M3 20h18" />
+        </symbol>
+        <symbol id="ico-accounts" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-6A3.5 3.5 0 0 0 3 18.5V20" /><circle cx="9.5" cy="8.5" r="3.5" /><path d="M21 20v-1.5a3.5 3.5 0 0 0-2.5-3.35" /><path d="M15.5 5.2a3.5 3.5 0 0 1 0 6.6" />
+        </symbol>
+        <symbol id="ico-timestamp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="8.5" /><path d="M12 7.5v4.5l3 2" /><path d="M16.5 3.5l1.5 1.5" /><path d="M7.5 3.5L6 5" />
+        </symbol>
+        <symbol id="ico-tools" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.1-3.1a5.5 5.5 0 0 1-7.3 7.3l-6.6 6.6a2.1 2.1 0 0 1-3-3l6.6-6.6a5.5 5.5 0 0 1 7.3-7.3l-3.1 3.1z" />
+        </symbol>
+        <symbol id="ico-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        </symbol>
+        <symbol id="ico-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" />
+        </symbol>
+        <symbol id="ico-unlock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 7.6-1.7" />
+        </symbol>
+        <symbol id="ico-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z" /><circle cx="12" cy="12" r="2.8" />
+        </symbol>
+        <symbol id="ico-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17.94 17.94A10.94 10.94 0 0 1 12 19.5c-6.5 0-10-7.5-10-7.5a18.9 18.9 0 0 1 5.06-5.94" /><path d="M9.9 4.24A9.8 9.8 0 0 1 12 4.5c6.5 0 10 7.5 10 7.5a18.7 18.7 0 0 1-2.16 3.19" /><path d="M3 3l18 18" />
+        </symbol>
+        <symbol id="ico-chevrons-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="11 17 6 12 11 7" /><polyline points="18 17 13 12 18 7" />
+        </symbol>
+        <symbol id="ico-chevrons-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="13 17 18 12 13 7" /><polyline points="6 17 11 12 6 7" />
+        </symbol>
+        <symbol id="ico-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7" /><line x1="20" y1="20" x2="16.2" y2="16.2" />
+        </symbol>
+        <symbol id="ico-arrow-down-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 7L7 17" /><path d="M16 17H7V8" />
+        </symbol>
+        <symbol id="ico-arrow-up-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 17L17 7" /><path d="M8 7h9v9" />
+        </symbol>
+        <symbol id="ico-shuffle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 3h5v5" /><path d="M4 20L21 3" /><path d="M21 16v5h-5" /><path d="M15 15l6 6" /><path d="M4 4l5 5" />
+        </symbol>
+        <symbol id="ico-ticket" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v1a2 2 0 0 0 0 4v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1a2 2 0 0 0 0-4V9z" /><path d="M13 7v2M13 15v2M13 11v2" />
+        </symbol>
+        <symbol id="ico-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5.5 12.5l4.2 4.2L18.5 7.5" />
+        </symbol>
+        <symbol id="ico-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" />
+        </symbol>
+        <symbol id="ico-qr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 21h1M21 14v1" />
+        </symbol>
+        <symbol id="ico-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M4 20h16" />
+        </symbol>
+    </svg>
+
+    <!-- Ambient Radial Glows -->
+    <div class="bg-auras" aria-hidden="true">
+        <span class="aura aura-primary"></span>
+        <span class="aura aura-mint"></span>
+        <span class="aura aura-cobalt"></span>
+    </div>
+
+    <!-- Accessible Toast -->
+    <div class="toast" id="toast" aria-hidden="true">
+        <span class="toast-check" aria-hidden="true">✓</span>
+        <span id="toastMessage">Copied to clipboard</span>
+    </div>
+    <span class="visually-hidden" id="copyStatus" role="status" aria-live="polite"></span>
+
+    <!-- Floating Glass Navigation Bar -->
+    <header class="site-header">
+        <nav class="nav" aria-label="Primary navigation">
+            <a class="nav-brand" href="/">
+                <img src="assets/images/koban-logo.svg" data-koban-logo alt="" width="26" height="30" decoding="async">
+                <span>Decred Koban</span>
+                <span class="version-pill">v0.1.0</span>
+            </a>
+
+            <ul class="nav-links">
+                <li><a href="#showcase">Preview</a></li>
+                <li><a href="#features">Features</a></li>
+                <li><a href="#privacy">Privacy &amp; Tor</a></li>
+                <li><a href="#architecture">Architecture</a></li>
+                <li><a href="#install">Install</a></li>
+            </ul>
+
+            <div class="nav-actions">
+                <div class="theme-dropdown">
+                    <button type="button" class="nav-btn" id="themeMenuBtn" aria-haspopup="menu" aria-expanded="false"
+                        aria-controls="themeMenu" aria-label="Select theme">
+                        <span class="swatch-dot swatch-obsidian" id="activeThemeSwatch" aria-hidden="true"></span>
+                        <span class="btn-text-hide-sm" id="activeThemeLabel">Obsidian</span>
+                    </button>
+                    <div class="theme-menu" id="themeMenu" role="menu" aria-label="Koban glass themes">
+                        <button type="button" class="theme-option" role="menuitemradio" data-theme-select="obsidian-gold" aria-checked="true">
+                            <span class="swatch-dot swatch-obsidian" aria-hidden="true"></span>
+                            <span>Obsidian &amp; Gold</span>
+                        </button>
+                        <button type="button" class="theme-option" role="menuitemradio" data-theme-select="washi-ink" aria-checked="false">
+                            <span class="swatch-dot swatch-washi" aria-hidden="true"></span>
+                            <span>Washi &amp; Ink</span>
+                        </button>
+                        <button type="button" class="theme-option" role="menuitemradio" data-theme-select="decred-modern" aria-checked="false">
+                            <span class="swatch-dot swatch-modern" aria-hidden="true"></span>
+                            <span>Decred Modern</span>
+                        </button>
+                        <button type="button" class="theme-option" role="menuitemradio" data-theme-select="decred-blue" aria-checked="false">
+                            <span class="swatch-dot swatch-blue" aria-hidden="true"></span>
+                            <span>Decred Blue</span>
+                        </button>
+                        <button type="button" class="theme-option" role="menuitemradio" data-theme-select="stealth" aria-checked="false">
+                            <span class="swatch-dot swatch-stealth" aria-hidden="true"></span>
+                            <span>Stealth</span>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="button" class="nav-btn" id="cmdTrigger" aria-label="Open Quick Actions command palette">
+                    <svg aria-hidden="true"><use href="#ico-search" /></svg>
+                    <kbd class="kbd-pill" id="cmdKbdLabel">Ctrl K</kbd>
+                </button>
+
+                <a class="nav-btn" href="https://github.com/jzbz/dcr-koban" target="_blank" rel="noopener">
+                    <svg aria-hidden="true"><use href="#ico-github" /></svg>
+                    <span class="btn-text-hide-sm">GitHub</span>
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <div class="page-shell">
+        <main id="main">
+            <!-- Hero -->
+            <section class="hero">
+                <p class="hero-badge">
+                    <span class="pulse-dot" aria-hidden="true"></span>
+                    <span>Pure-Rust Desktop Wallet</span>
+                </p>
+
+                <h1>
+                    Sovereign Decred,<br>
+                    <span class="accent-gradient">minted in pure Rust.</span>
+                </h1>
+
+                <p class="hero-lead">
+                    Zero-config SPV or a one-click managed <code>dcroxide</code> full node. Automated StakeShuffle CoinJoin privacy, liquid-reserve Auto-VSP staking, Politeia governance, free <code>dcrtime</code> timestamping, Trezor &amp; Ledger signing, and embedded Arti Tor — rendered natively on the GPU with Slint.
+                </p>
+
+                <div class="hero-ctas">
+                    <a class="btn btn-primary" href="#install">
+                        <svg aria-hidden="true"><use href="#ico-download" /></svg>
+                        <span>Install Decred Koban</span>
+                    </a>
+                    <a class="btn btn-glass" href="https://github.com/jzbz/dcr-koban" target="_blank" rel="noopener">
+                        <svg aria-hidden="true"><use href="#ico-github" /></svg>
+                        <span>Source on GitHub</span>
+                    </a>
+                    <a class="btn btn-ghost" href="#showcase">
+                        <span>Interactive Tour</span>
+                    </a>
+                </div>
+
+                <div class="hero-stats" aria-label="Technical highlights">
+                    <div class="stat-chip">
+                        <span class="stat-chip-title">100% Safe Rust</span>
+                        <span class="stat-chip-sub">Edition 2024 · ISC License</span>
+                    </div>
+                    <div class="stat-chip">
+                        <span class="stat-chip-title">Native Slint GPU UI</span>
+                        <span class="stat-chip-sub">femtovg · Zero Electron</span>
+                    </div>
+                    <div class="stat-chip">
+                        <span class="stat-chip-title">Embedded Arti Tor</span>
+                        <span class="stat-chip-sub">Per-circuit stream isolation</span>
+                    </div>
+                    <div class="stat-chip">
+                        <span class="stat-chip-title">Linux · macOS · Windows</span>
+                        <span class="stat-chip-sub">24-word BIP-39 &amp; PGP</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Interactive Live Koban Desktop Showcase -->
+            <section class="showcase-section" id="showcase" aria-labelledby="showcase-heading">
+                <h2 class="visually-hidden" id="showcase-heading">Interactive Decred Koban Desktop Preview</h2>
+
+                <div class="stage-toolbar">
+                    <div class="theme-pills" role="group" aria-label="Switch Koban glass theme">
+                        <button type="button" class="theme-pill" data-theme-select="obsidian-gold" aria-pressed="true">
+                            <span class="swatch-dot swatch-obsidian" aria-hidden="true"></span>
+                            <span>Obsidian &amp; Gold</span>
+                        </button>
+                        <button type="button" class="theme-pill" data-theme-select="washi-ink" aria-pressed="false">
+                            <span class="swatch-dot swatch-washi" aria-hidden="true"></span>
+                            <span>Washi &amp; Ink</span>
+                        </button>
+                        <button type="button" class="theme-pill" data-theme-select="decred-modern" aria-pressed="false">
+                            <span class="swatch-dot swatch-modern" aria-hidden="true"></span>
+                            <span>Decred Modern</span>
+                        </button>
+                        <button type="button" class="theme-pill" data-theme-select="decred-blue" aria-pressed="false">
+                            <span class="swatch-dot swatch-blue" aria-hidden="true"></span>
+                            <span>Decred Blue</span>
+                        </button>
+                        <button type="button" class="theme-pill" data-theme-select="stealth" aria-pressed="false">
+                            <span class="swatch-dot swatch-stealth" aria-hidden="true"></span>
+                            <span>Stealth</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Interactive Desktop Wallet Window (1:1 Slint MainWindow Replica) -->
+                <div class="koban-window" id="kobanWindow" data-win-aura="gold" aria-label="Interactive Decred Koban desktop wallet">
+                    <!-- Route-Reactive Atmospheric Backdrop -->
+                    <div class="k-win-auras" aria-hidden="true">
+                        <span class="k-win-aura k-win-aura-gold"></span>
+                        <span class="k-win-aura k-win-aura-mint"></span>
+                        <span class="k-win-aura k-win-aura-cobalt"></span>
+                        <span class="k-win-aura k-win-aura-mid"></span>
+                        <span class="k-win-aura k-win-aura-corner"></span>
+                    </div>
+
+                    <!-- Multi-Wallet Launcher Overlay View (opened via Wallet Switcher pill) -->
+                    <div class="k-launcher-shell" id="kLauncherView" hidden></div>
+
+                    <!-- Main Desktop Wallet Shell (Floating Frosted Rail + Borderless Canvas) -->
+                    <div class="k-wallet-shell" id="kWalletShell">
+                        <!-- Floating Frosted-Glass Left Navigation Island (246px / 68px collapsed) -->
+                        <aside class="koban-rail" aria-label="Wallet navigation">
+                            <div class="rail-top-group">
+                                <!-- Expanded brand row -->
+                                <div class="rail-brand-row rail-expanded-only">
+                                    <div class="rail-brand">
+                                        <img src="assets/images/koban-logo.svg" data-koban-logo alt="" width="41" height="48">
+                                        <div class="rail-brand-text">
+                                            <span class="rail-brand-name">Decred Koban</span>
+                                            <span class="rail-brand-sub">Sovereign Wallet</span>
+                                        </div>
+                                    </div>
+                                    <button type="button" class="rail-collapse-btn" id="railCollapseBtn" title="Collapse navigation rail (Ctrl+B)" aria-label="Collapse navigation rail" aria-expanded="true">
+                                        <svg aria-hidden="true"><use href="#ico-chevrons-left" /></svg>
+                                    </button>
+                                </div>
+
+                                <!-- Collapsed brand stack -->
+                                <div class="rail-brand-collapsed rail-collapsed-only">
+                                    <img src="assets/images/koban-logo.svg" data-koban-logo alt="" width="34" height="40">
+                                    <button type="button" class="rail-expand-btn" id="railExpandBtn" title="Expand navigation rail (Ctrl+B)" aria-label="Expand navigation rail">
+                                        <svg aria-hidden="true"><use href="#ico-chevrons-right" /></svg>
+                                    </button>
+                                </div>
+
+                                <!-- Clickable Wallet Switcher Pill (opens Multi-Wallet Launcher) -->
+                                <button type="button" class="rail-wallet-pill" id="walletSwitcherBtn" title="Switch or create wallet (Launcher)">
+                                    <span class="rail-wallet-left">
+                                        <span class="rail-dot" aria-hidden="true"></span>
+                                        <span class="rail-wallet-label" id="railWalletName">Main Wallet</span>
+                                    </span>
+                                    <span class="rail-caret" aria-hidden="true">▾</span>
+                                </button>
+
+                                <!-- Primary 7 Navigation Routes -->
+                                <div class="rail-nav" role="tablist" aria-label="Primary wallet routes">
+                                    <button type="button" class="rail-item" role="tab" data-route="0" aria-selected="true">
+                                        <svg aria-hidden="true"><use href="#ico-overview" /></svg>
+                                        <span class="rail-label">Overview</span>
+                                        <span class="rail-hint">^1</span>
+                                    </button>
+                                    <button type="button" class="rail-item" role="tab" data-route="1" aria-selected="false">
+                                        <svg aria-hidden="true"><use href="#ico-transactions" /></svg>
+                                        <span class="rail-label">Transactions</span>
+                                        <span class="rail-hint">^2</span>
+                                    </button>
+                                    <button type="button" class="rail-item" role="tab" data-route="2" aria-selected="false">
+                                        <svg aria-hidden="true"><use href="#ico-privacy" /></svg>
+                                        <span class="rail-label">Privacy</span>
+                                        <span class="rail-meta" id="railPrivacyDot"><span class="pulse-dot" aria-hidden="true"></span></span>
+                                        <span class="rail-hint">^3</span>
+                                    </button>
+                                    <button type="button" class="rail-item" role="tab" data-route="3" aria-selected="false">
+                                        <svg aria-hidden="true"><use href="#ico-staking" /></svg>
+                                        <span class="rail-label">Staking</span>
+                                        <span class="rail-hint">^4</span>
+                                    </button>
+                                    <button type="button" class="rail-item" role="tab" data-route="4" aria-selected="false">
+                                        <svg aria-hidden="true"><use href="#ico-governance" /></svg>
+                                        <span class="rail-label">Governance</span>
+                                        <span class="rail-meta"><span class="rail-badge tabular" id="govOpenBadge">2</span></span>
+                                        <span class="rail-hint">^5</span>
+                                    </button>
+                                    <button type="button" class="rail-item" role="tab" data-route="5" aria-selected="false">
+                                        <svg aria-hidden="true"><use href="#ico-accounts" /></svg>
+                                        <span class="rail-label">Accounts</span>
+                                        <span class="rail-hint">^6</span>
+                                    </button>
+                                    <button type="button" class="rail-item" role="tab" data-route="6" aria-selected="false">
+                                        <svg aria-hidden="true"><use href="#ico-timestamp" /></svg>
+                                        <span class="rail-label">Timestamps</span>
+                                        <span class="rail-hint">^7</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Bottom Utility Cluster (Tools, Settings & Sync Status Pill) -->
+                            <div class="rail-bottom-group">
+                                <div class="rail-divider" aria-hidden="true"></div>
+                                <div class="rail-nav" role="tablist" aria-label="Utility routes">
+                                    <button type="button" class="rail-item" role="tab" data-route="7" aria-selected="false">
+                                        <svg aria-hidden="true"><use href="#ico-tools" /></svg>
+                                        <span class="rail-label">Tools</span>
+                                        <span class="rail-hint">^8</span>
+                                    </button>
+                                    <button type="button" class="rail-item" role="tab" data-route="8" aria-selected="false">
+                                        <svg aria-hidden="true"><use href="#ico-settings" /></svg>
+                                        <span class="rail-label">Settings</span>
+                                        <span class="rail-hint">^9</span>
+                                    </button>
+                                </div>
+
+                                <button type="button" class="rail-status tabular" id="railStatusPill" title="Open Chain & Network Settings">
+                                    <span class="rail-status-inner">
+                                        <span class="rail-status-dot" id="railStatusDot" aria-hidden="true"></span>
+                                        <span class="rail-status-text" id="railStatusText">SPV · 8 peers · Synced</span>
+                                    </span>
+                                    <span class="rail-sync-track" aria-hidden="true">
+                                        <span class="rail-sync-fill" id="railSyncFill" style="width:100%"></span>
+                                    </span>
+                                </button>
+                            </div>
+                        </aside>
+
+                        <!-- Open Borderless Main Workspace -->
+                        <div class="koban-main">
+                            <div class="koban-topbar">
+                                <h3 class="koban-view-heading" id="simViewTitle">Overview</h3>
+                                <div class="koban-topbar-actions">
+                                    <button type="button" class="win-ctrl win-cmd-pill" id="simCmdBtn">
+                                        <svg aria-hidden="true"><use href="#ico-search" /></svg>
+                                        <span>Quick Actions</span>
+                                        <kbd class="kbd-pill" id="simCmdKbd">^K</kbd>
+                                    </button>
+                                    <button type="button" class="win-ctrl win-icon-btn" id="maskBalanceBtn" aria-pressed="false" aria-label="Toggle hide balances (Ctrl+H)" title="Hide / show balances (Ctrl+H)">
+                                        <svg aria-hidden="true"><use href="#ico-eye" id="maskEyeUse" /></svg>
+                                    </button>
+                                    <button type="button" class="win-ctrl win-lock-pill" id="lockToggleBtn" aria-pressed="false" title="Lock / unlock wallet (Ctrl+L)">
+                                        <svg aria-hidden="true"><use href="#ico-unlock" id="lockIconUse" /></svg>
+                                        <span id="lockToggleLabel">Unlocked</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Scrollable Route Content Viewport (pre-populated with Overview for no-JS) -->
+                            <div class="koban-route-scroll" id="kRouteViewport" role="tabpanel">
+                                <div class="k-card gold-accent">
+                                    <img class="k-watermark" src="assets/images/koban-watermark.svg" alt="" width="210" height="252" aria-hidden="true">
+                                    <div class="k-pad-24 k-vstack k-gap-18">
+                                        <div class="balance-top">
+                                            <div>
+                                                <div class="balance-label">Total Balance</div>
+                                                <div class="k-split-bal k-split-lg tabular">
+                                                    <span class="sb-whole">8,128</span><span class="sb-frac">.2560</span><span class="sb-unit">DCR</span>
+                                                </div>
+                                                <div class="balance-fiat tabular">≈ $121,923.84 USD</div>
+                                            </div>
+                                            <div class="balance-actions">
+                                                <span class="k-btn k-btn-accent">Send</span>
+                                                <span class="k-btn">Receive</span>
+                                                <span class="k-btn">Buy Tickets</span>
+                                            </div>
+                                        </div>
+                                        <div class="k-alloc-bar">
+                                            <span class="bar-seg bar-spendable" style="width:24.2%"></span>
+                                            <span class="bar-seg bar-staked" style="width:75.5%"></span>
+                                            <span class="bar-seg bar-mixing" style="width:1.2%"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- In-Window Modal 1: Confirm Transaction -->
+                    <div class="k-win-scrim" id="kConfirmSendModal" hidden role="dialog" aria-modal="true" aria-labelledby="kConfirmTitle">
+                        <div class="k-card gold-accent k-win-dialog" id="kConfirmSendCard"></div>
+                    </div>
+
+                    <!-- In-Window Modal 2: Unlock Passphrase -->
+                    <div class="k-win-scrim" id="kUnlockModal" hidden role="dialog" aria-modal="true" aria-labelledby="kUnlockTitle">
+                        <div class="k-card gold-accent k-win-dialog k-win-dialog-sm">
+                            <div class="k-pad-24 k-vstack k-gap-14">
+                                <div class="k-vstack k-gap-4">
+                                    <h4 id="kUnlockTitle" class="k-dialog-title">Unlock Wallet</h4>
+                                    <p class="k-sub-text">Enter your private passphrase to unlock spending, mixing, and signing keys in memory.</p>
+                                </div>
+                                <form id="kUnlockForm" class="k-vstack k-gap-14" autocomplete="off">
+                                    <input type="password" class="k-input" id="kUnlockPassInput" placeholder="Private passphrase (any demo text works)" aria-label="Private passphrase">
+                                    <div class="k-hstack k-end k-gap-10">
+                                        <button type="button" class="k-btn k-btn-sm" id="kUnlockCancelBtn">Cancel</button>
+                                        <button type="submit" class="k-btn k-btn-accent k-btn-sm">Unlock</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- In-Window Modal 3: Ctrl+K Frosted-Glass Command Palette Spotlight -->
+                    <div class="k-win-scrim k-win-scrim-top" id="kCmdOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="kCmdTitle">
+                        <div class="k-card gold-accent k-cmd-card">
+                            <span class="visually-hidden" id="kCmdTitle">Quick Actions Command Palette</span>
+                            <div class="k-cmd-head">
+                                <span class="k-cmd-prompt" aria-hidden="true">❯</span>
+                                <input type="text" class="k-cmd-input" id="kCmdInput" placeholder="Search actions, routes, or paste a decred: URI / address..." autocomplete="off" aria-label="Search quick actions">
+                                <button type="button" class="k-cmd-esc" id="kCmdEscBtn">ESC</button>
+                            </div>
+                            <div class="k-cmd-list" id="kCmdList" role="listbox" aria-label="Quick actions"></div>
+                            <div class="k-cmd-foot">
+                                <span>↑↓ Navigate &nbsp;&nbsp; ↵ Execute &nbsp;&nbsp; Esc Dismiss</span>
+                                <span class="k-pill k-pill-neutral">Paste decred: URI or address</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- In-Window Floating Frosted Toast Overlay with Countdown Bar -->
+                    <div class="k-win-toast" id="kWinToast" aria-hidden="true" role="status" aria-live="polite">
+                        <div class="k-win-toast-row">
+                            <span class="k-win-toast-dot" id="kWinToastDot" aria-hidden="true"></span>
+                            <span class="k-win-toast-msg" id="kWinToastMsg"></span>
+                            <button type="button" class="k-win-toast-close" id="kWinToastClose" aria-label="Dismiss notification">
+                                <svg aria-hidden="true"><use href="#ico-close" /></svg>
+                            </button>
+                        </div>
+                        <span class="k-win-toast-track" aria-hidden="true">
+                            <span class="k-win-toast-bar" id="kWinToastBar"></span>
+                        </span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 01: Six Capabilities Bento Grid -->
+            <section class="section-block" id="features" aria-labelledby="features-title">
+                <div class="section-header">
+                    <div class="section-eyebrow"><span class="sec-idx">01</span> // CAPABILITIES</div>
+                    <h2 class="section-title" id="features-title">Full-stack Decred sovereignty, built for daily speed.</h2>
+                    <p class="section-lead">
+                        Complete Decrediton-grade wallet workflows (excluding Lightning Network and DCRDEX/Bison Wallet), re-engineered around automation-first defaults, hardware signing, and pure-Rust reliability.
+                    </p>
+                </div>
+
+                <div class="bento-grid">
+                    <article class="feature-card">
+                        <span class="feature-icon mint"><svg aria-hidden="true"><use href="#ico-privacy" /></svg></span>
+                        <h3>StakeShuffle CoinJoin Privacy</h3>
+                        <p>
+                            One-click decentralized P2P CoinJoin mixing via <code>purse-mixclient</code>. Automatically isolates <code>unmixed</code> inflows, mixes change outputs, and prepares private funds for staking or spending without trusting a central coordinator.
+                        </p>
+                        <div class="feature-tags">
+                            <span class="mini-tag">Auto-mix change</span>
+                            <span class="mini-tag">mixed / unmixed</span>
+                            <span class="mini-tag">P2P epochs</span>
+                        </div>
+                    </article>
+
+                    <article class="feature-card">
+                        <span class="feature-icon"><svg aria-hidden="true"><use href="#ico-staking" /></svg></span>
+                        <h3>Liquid-Reserve Auto-Staking</h3>
+                        <p>
+                            Define a spendable DCR liquid reserve and let <code>purse-ticketbuyer</code> purchase single-input PoS tickets automatically. Includes a live VSP registry selector, Auto-VSP health &amp; fee scoring, and interactive <code>30D</code> / <code>90D</code> / <code>1Y</code> / <code>ALL</code> reward curves.
+                        </p>
+                        <div class="feature-tags">
+                            <span class="mini-tag">Auto-VSP</span>
+                            <span class="mini-tag">Single-input</span>
+                            <span class="mini-tag">Reward curves</span>
+                        </div>
+                    </article>
+
+                    <article class="feature-card">
+                        <span class="feature-icon cobalt"><svg aria-hidden="true"><use href="#ico-governance" /></svg></span>
+                        <h3>Unified Stakeholder Governance</h3>
+                        <p>
+                            Review and vote directly from the wallet across Politeia treasury proposals, on-chain consensus rule-change agendas (DCPs), and decentralized Treasury Spend (<code>TSpend</code>) ballots with live approval and quorum telemetry.
+                        </p>
+                        <div class="feature-tags">
+                            <span class="mini-tag">Politeia</span>
+                            <span class="mini-tag">DCP Agendas</span>
+                            <span class="mini-tag">TSpend</span>
+                        </div>
+                    </article>
+
+                    <article class="feature-card">
+                        <span class="feature-icon"><svg aria-hidden="true"><use href="#ico-tools" /></svg></span>
+                        <h3>Hardware Wallets &amp; Modern Seeds</h3>
+                        <p>
+                            Native <strong>Trezor</strong> (Bridge + USB HID) and <strong>Ledger</strong> (USB HID) transports. Defaults to 24-word BIP-39 seeds (<code>m/44'/42'/0'</code>, compatible with Trezor, Ledger, and <a href="https://paper.dcr.pw/" target="_blank" rel="noopener" style="color:var(--accent)">paper.dcr.pw</a>) with optional passphrases, plus 33-word Decred PGP seeds, flexible date/height restore birthdays, and verified live <code>.redb</code> backups.
+                        </p>
+                        <div class="feature-tags">
+                            <span class="mini-tag">Trezor &amp; Ledger</span>
+                            <span class="mini-tag">24-word BIP-39</span>
+                            <span class="mini-tag">33-word PGP</span>
+                        </div>
+                    </article>
+
+                    <article class="feature-card">
+                        <span class="feature-icon mint"><svg aria-hidden="true"><use href="#ico-timestamp" /></svg></span>
+                        <h3>Built-In <code>dcrtime</code> Timestamping</h3>
+                        <p>
+                            Stream-hash local files in 64 KiB chunks so file contents never leave the device. Anchor SHA-256 digests on the Decred blockchain for free, monitor hourly anchoring in a persisted per-wallet proof ledger, export <code>.dcrtime.json</code> proofs, and verify Merkle paths offline.
+                        </p>
+                        <div class="feature-tags">
+                            <span class="mini-tag">64 KiB streaming</span>
+                            <span class="mini-tag">.dcrtime.json</span>
+                            <span class="mini-tag">Offline Merkle</span>
+                        </div>
+                    </article>
+
+                    <article class="feature-card">
+                        <span class="feature-icon cobalt"><svg aria-hidden="true"><use href="#ico-qr" /></svg></span>
+                        <h3>Payment URIs, <code>OP_RETURN</code> &amp; Tools</h3>
+                        <p>
+                            Handles <code>decred:</code> payment deep-links (<code>?amount=&amp;op_return=</code>) with standard 0-DCR <code>OP_RETURN</code> outputs for cross-chain bridges such as Rosen Bridge. Includes message signing/verification, branded <code>EcLevel::H</code> Receive QR PNG/SVG export, and keyboard-first <code>Ctrl+K</code> / <code>Ctrl+1–9</code> navigation.
+                        </p>
+                        <div class="feature-tags">
+                            <span class="mini-tag">decred: URIs</span>
+                            <span class="mini-tag">OP_RETURN</span>
+                            <span class="mini-tag">EcLevel::H QR</span>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <!-- 02: Sovereign Sync & Tor Privacy Routing -->
+            <section class="section-block" id="privacy" aria-labelledby="privacy-title">
+                <div class="section-header">
+                    <div class="section-eyebrow"><span class="sec-idx">02</span> // NETWORK SECURITY &amp; TOR</div>
+                    <h2 class="section-title" id="privacy-title">Choose your sync trust model. Route privately over Tor.</h2>
+                    <p class="section-lead">
+                        Start instantly with zero-config SPV, escalate to a bundled managed <code>dcroxide</code> full node in one click, or point at an external node over TLS — every network call routes cleanly through embedded Arti Tor or an external SOCKS5 proxy.
+                    </p>
+                </div>
+
+                <div class="privacy-flow">
+                    <div class="flow-column">
+                        <span class="flow-col-label">Sync Backends</span>
+                        <div class="flow-card">
+                            <h3>Zero-Config SPV <span class="k-pill k-pill-mint">Default</span></h3>
+                            <p>Powered by <code>purse-spv</code> compact block filters. Syncs rapidly with minimal disk footprint while supporting full StakeShuffle mixing and VSP ticket buying.</p>
+                        </div>
+                        <div class="flow-card">
+                            <h3><span>Managed <code>dcroxide</code> Full Node</span> <span class="k-pill k-pill-accent">1-Click</span></h3>
+                            <p><code>koban-node</code> supervises a bundled pure-Rust <code>dcroxide</code> full node locally over authenticated loopback TLS JSON-RPC for full independent validation.</p>
+                        </div>
+                        <div class="flow-card">
+                            <h3>External RPC Node <span class="k-pill k-pill-cobalt">TLS</span></h3>
+                            <p>Connect via <code>purse-rpcsync</code> to a dedicated local or LAN <code>dcrd</code> / <code>dcroxide</code> instance, pairing directly with setups provisioned by <a href="https://dcr.pw/" target="_blank" rel="noopener" style="color:var(--accent)">dcr.pw</a>.</p>
+                        </div>
+                    </div>
+
+                    <div class="flow-bridge" aria-hidden="true">
+                        <span class="flow-bridge-badge">IsolationToken · Stream-Isolated</span>
+                    </div>
+
+                    <div class="flow-column">
+                        <span class="flow-col-label">Privacy Transport Layer</span>
+                        <div class="flow-card highlight-card">
+                            <h3>Built-In Tor via Arti <span class="k-pill k-pill-mint">Embedded</span></h3>
+                            <p><code>koban-tor</code> embeds <code>arti-client</code> behind an authenticated ephemeral loopback SOCKS5 bridge (<code>127.0.0.1:0</code>) with per-connection <code>IsolationToken</code> stream isolation and clearnet-leak protection while circuits bootstrap.</p>
+                        </div>
+                        <div class="flow-card">
+                            <h3>External SOCKS5 / System Tor <span class="k-pill k-pill-cobalt">Isolated</span></h3>
+                            <p>Routes SPV peers, RPC sync, VSPs, Politeia, <code>dcrtime</code>, and managed <code>dcroxide</code> through an existing local Tor daemon or SOCKS5 proxy with stream isolation.</p>
+                        </div>
+                        <div class="flow-card">
+                            <h3>Direct Clearnet <span class="k-pill k-pill-accent">Low Latency</span></h3>
+                            <p>Optional direct TLS and P2P connections for maximum throughput on trusted home or VPN networks, switchable without recreating wallets.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="strict-callout">
+                    <div>
+                        <span class="k-pill k-pill-accent" style="margin-bottom:8px">Strict Privacy Mode</span>
+                        <p>
+                            <strong>Zero incidental network metadata:</strong> enabling Strict Privacy Mode disables optional fiat exchange rate lookups, Politeia sync, <code>dcrtime</code> network requests (keeping offline <code>.dcrtime.json</code> Merkle verification fully functional), and external block explorer links (<code>data.dcr.pw</code> default / <code>dcrdata.org</code>).
+                        </p>
+                    </div>
+                    <a class="btn btn-glass" href="#showcase" data-jump-route="8">Try Network Controls</a>
+                </div>
+            </section>
+
+            <!-- 03: Pure-Rust Workspace Architecture -->
+            <section class="section-block" id="architecture" aria-labelledby="arch-title">
+                <div class="section-header">
+                    <div class="section-eyebrow"><span class="sec-idx">03</span> // ARCHITECTURE</div>
+                    <h2 class="section-title" id="arch-title">Engineered in safe Rust. Zero browser bloat.</h2>
+                    <p class="section-lead">
+                        No bundled Chromium and no Node.js runtime. Every layer — from consensus primitives and SPV wallet state to GPU vector rendering — compiles to a fast native desktop binary.
+                    </p>
+                </div>
+
+                <div class="arch-highlights">
+                    <div class="arch-metric">
+                        <div class="arch-metric-val">100% Safe Rust</div>
+                        <div class="arch-metric-label">Memory-safe Edition 2024 code across all seven crates</div>
+                    </div>
+                    <div class="arch-metric">
+                        <div class="arch-metric-val">Slint + femtovg</div>
+                        <div class="arch-metric-label">GPU-accelerated HiDPI vector UI with software fallback</div>
+                    </div>
+                    <div class="arch-metric">
+                        <div class="arch-metric-val">rustls + redb</div>
+                        <div class="arch-metric-label">Memory-safe TLS transport and atomic embedded wallet storage</div>
+                    </div>
+                    <div class="arch-metric">
+                        <div class="arch-metric-val">7 Modular Crates</div>
+                        <div class="arch-metric-label">Pure-ISC controller isolated from Slint and Tokio runtime</div>
+                    </div>
+                </div>
+
+                <div class="crates-card">
+                    <div class="crates-table-wrap">
+                        <table class="crates-table">
+                            <thead>
+                                <tr>
+                                    <th>Workspace Crate</th>
+                                    <th>Layer</th>
+                                    <th>Responsibility</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="crate-name">koban-core</td>
+                                    <td class="crate-layer">Domain &amp; State</td>
+                                    <td>Pure-ISC wallet controller, BIP-39 &amp; Decred PGP seed derivation, <code>dcrtime</code> proof ledger, domain models, and automation orchestrator (zero Slint/Tokio dependency).</td>
+                                </tr>
+                                <tr>
+                                    <td class="crate-name">koban-tor</td>
+                                    <td class="crate-layer">Anonymity</td>
+                                    <td>Embedded Arti Tor client + authenticated ephemeral loopback SOCKS5 bridge with per-connection <code>IsolationToken</code> circuit isolation and clearnet leak guard.</td>
+                                </tr>
+                                <tr>
+                                    <td class="crate-name">koban-services</td>
+                                    <td class="crate-layer">Network Clients</td>
+                                    <td>Pure-Rust HTTPS clients for Politeia, the Decred VSP Registry, <code>dcrtime</code> v2 timestamping with local SHA-256 Merkle verification, and optional fiat rates.</td>
+                                </tr>
+                                <tr>
+                                    <td class="crate-name">koban-node</td>
+                                    <td class="crate-layer">Full Node</td>
+                                    <td>Supervised <code>dcroxide</code> full-node child-process lifecycle management over authenticated loopback TLS JSON-RPC.</td>
+                                </tr>
+                                <tr>
+                                    <td class="crate-name">koban-hw</td>
+                                    <td class="crate-layer">Hardware Signers</td>
+                                    <td>Trezor (Bridge + USB HID) and Ledger (USB HID + Speculos) hardware wallet transports and Decred transaction signers.</td>
+                                </tr>
+                                <tr>
+                                    <td class="crate-name">koban-ui</td>
+                                    <td class="crate-layer">Presentation</td>
+                                    <td>Slint five-theme glass design tokens, crisp SVG vector icons, reusable glass components, and desktop wallet views.</td>
+                                </tr>
+                                <tr>
+                                    <td class="crate-name">koban-app</td>
+                                    <td class="crate-layer">Binary Entrypoint</td>
+                                    <td>Native desktop application binary (<code>dcr-koban</code>) wiring core state, async services, payment URI forwarding, and GPU rendering.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="foundation-strip">
+                        <span>Powered by the pure-Rust Decred stack:</span>
+                        <div class="foundation-links">
+                            <a class="foundation-link" href="https://github.com/jzbz/dcr-koban" target="_blank" rel="noopener">
+                                <span>jzbz/dcr-koban</span><svg aria-hidden="true"><use href="#ico-ext" /></svg>
+                            </a>
+                            <a class="foundation-link" href="https://github.com/jzbz/dcr-purse" target="_blank" rel="noopener">
+                                <span>jzbz/dcr-purse</span><svg aria-hidden="true"><use href="#ico-ext" /></svg>
+                            </a>
+                            <a class="foundation-link" href="https://github.com/jzbz/dcroxide" target="_blank" rel="noopener">
+                                <span>jzbz/dcroxide</span><svg aria-hidden="true"><use href="#ico-ext" /></svg>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 04: Multi-Platform Install & Cryptographic Verification -->
+            <section class="section-block" id="install" aria-labelledby="install-title">
+                <div class="section-header">
+                    <div class="section-eyebrow"><span class="sec-idx">04</span> // INSTALL &amp; VERIFY</div>
+                    <h2 class="section-title" id="install-title">Run natively on Linux, macOS, and Windows.</h2>
+                    <p class="section-lead">
+                        Build directly from source with Cargo or Nix today, or grab signed multi-platform desktop packages from <a href="https://github.com/jzbz/dcr-koban/releases" target="_blank" rel="noopener" style="color:var(--accent)">GitHub Releases</a> as versions are tagged.
+                    </p>
+                </div>
+
+                <div class="install-tabs" role="tablist" aria-label="Installation platform">
+                    <button type="button" class="install-tab" role="tab" id="tab-source" aria-selected="true" aria-controls="panel-source" data-install-tab="source">From Source (Cargo)</button>
+                    <button type="button" class="install-tab" role="tab" id="tab-linux" aria-selected="false" aria-controls="panel-linux" data-install-tab="linux">Linux (Nix · Flatpak · AUR)</button>
+                    <button type="button" class="install-tab" role="tab" id="tab-macos" aria-selected="false" aria-controls="panel-macos" data-install-tab="macos">macOS (Universal)</button>
+                    <button type="button" class="install-tab" role="tab" id="tab-windows" aria-selected="false" aria-controls="panel-windows" data-install-tab="windows">Windows (x86_64)</button>
+                </div>
+
+                <!-- Tab 1: Cargo Source -->
+                <div class="install-panel active" id="panel-source" role="tabpanel" aria-labelledby="tab-source">
+                    <div class="install-grid">
+                        <div class="code-card">
+                            <div class="code-chrome">
+                                <div class="chrome-left">
+                                    <span class="chrome-dot cd-1"></span>
+                                    <span class="chrome-dot cd-2"></span>
+                                    <span class="chrome-dot cd-3"></span>
+                                    <span class="chrome-title">sh · Cross-Platform Cargo Build</span>
+                                </div>
+                                <button type="button" class="copy-btn" data-copy-target="cmd-source">Copy</button>
+                            </div>
+                            <pre class="code-body" id="cmd-source"><span class="tok-cmd">git</span> clone <span class="tok-url">https://github.com/jzbz/dcr-koban.git</span>
+<span class="tok-cmd">cd</span> dcr-koban
+
+<span class="tok-comment"># Optional: build pinned dcroxide sibling binary for 1-click Managed Full Node</span>
+<span class="tok-cmd">./packaging/build-dcroxide.sh</span>
+
+<span class="tok-comment"># Build optimized distribution binary</span>
+<span class="tok-cmd">cargo</span> build <span class="tok-flag">--profile dist --locked -p koban-app</span></pre>
+                        </div>
+                        <div class="install-notes">
+                            <h3>Source Build Notes</h3>
+                            <ul>
+                                <li>Requires Rust <code>1.100.0+</code> (Edition 2024) and standard desktop graphics headers on Linux.</li>
+                                <li>Run immediately during development with <code>cargo run -p koban-app</code>.</li>
+                                <li>Verify the workspace test suite with <code>cargo test --locked --workspace</code>.</li>
+                                <li>Packaged releases bundle <code>dcroxide</code> automatically alongside <code>dcr-koban</code>.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 2: Linux -->
+                <div class="install-panel" id="panel-linux" role="tabpanel" aria-labelledby="tab-linux">
+                    <div class="install-grid">
+                        <div class="code-card">
+                            <div class="code-chrome">
+                                <div class="chrome-left">
+                                    <span class="chrome-dot cd-1"></span>
+                                    <span class="chrome-dot cd-2"></span>
+                                    <span class="chrome-dot cd-3"></span>
+                                    <span class="chrome-title">sh · Linux (Nix Flake / Flatpak / AUR)</span>
+                                </div>
+                                <button type="button" class="copy-btn" data-copy-target="cmd-linux">Copy</button>
+                            </div>
+                            <pre class="code-body" id="cmd-linux"><span class="tok-comment"># Run directly via Nix flake (bundles dcroxide + desktop integration)</span>
+<span class="tok-cmd">nix</span> run <span class="tok-url">github:jzbz/dcr-koban</span>
+
+<span class="tok-comment"># Or install a verified Flatpak bundle from GitHub Releases (x86_64 / aarch64)</span>
+<span class="tok-cmd">flatpak</span> install <span class="tok-flag">--user</span> dcr-koban-v0.1.0-x86_64.flatpak
+<span class="tok-cmd">flatpak</span> run pw.dcr.Koban</pre>
+                        </div>
+                        <div class="install-notes">
+                            <h3>Linux Packaging</h3>
+                            <ul>
+                                <li><strong>Nix Flake:</strong> reproducible builds for <code>x86_64-linux</code> and <code>aarch64-linux</code> with <code>dcroxide</code> bundled.</li>
+                                <li><strong>Flatpak:</strong> sandboxed <code>pw.dcr.Koban</code> bundles + portable <code>.tar.gz</code> archives on <a href="https://github.com/jzbz/dcr-koban/releases" target="_blank" rel="noopener" style="color:var(--accent)">GitHub Releases</a>.</li>
+                                <li><strong>Arch Linux:</strong> <code>packaging/aur/PKGBUILD</code> installs <code>dcr-koban</code>, desktop entry, AppStream metainfo, and isolated <code>/usr/lib/dcr-koban/dcroxide</code>.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 3: macOS -->
+                <div class="install-panel" id="panel-macos" role="tabpanel" aria-labelledby="tab-macos">
+                    <div class="install-grid">
+                        <div class="code-card">
+                            <div class="code-chrome">
+                                <div class="chrome-left">
+                                    <span class="chrome-dot cd-1"></span>
+                                    <span class="chrome-dot cd-2"></span>
+                                    <span class="chrome-dot cd-3"></span>
+                                    <span class="chrome-title">zsh · macOS Universal (Apple Silicon &amp; Intel)</span>
+                                </div>
+                                <button type="button" class="copy-btn" data-copy-target="cmd-macos">Copy</button>
+                            </div>
+                            <pre class="code-body" id="cmd-macos"><span class="tok-comment"># Build a universal .app bundle (arm64 + x86_64) locally from source</span>
+<span class="tok-cmd">git</span> clone <span class="tok-url">https://github.com/jzbz/dcr-koban.git</span>
+<span class="tok-cmd">cd</span> dcr-koban &amp;&amp; <span class="tok-cmd">./packaging/macos-bundle.sh</span>
+
+<span class="tok-comment"># Homebrew cask (available once tagged releases are published)</span>
+<span class="tok-cmd">brew</span> install <span class="tok-flag">--cask</span> packaging/homebrew/dcr-koban.rb</pre>
+                        </div>
+                        <div class="install-notes">
+                            <h3>macOS Requirements</h3>
+                            <ul>
+                                <li>Requires <strong>macOS 12 Monterey</strong> or later on Apple Silicon (<code>arm64</code>) or Intel (<code>x86_64</code>).</li>
+                                <li>Universal <code>Decred Koban.app</code> bundles both <code>dcr-koban</code> and <code>dcroxide</code> as fat binaries.</li>
+                                <li>Tagged releases are signed and notarized offline and published on <a href="https://github.com/jzbz/dcr-koban/releases" target="_blank" rel="noopener" style="color:var(--accent)">GitHub Releases</a>.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 4: Windows -->
+                <div class="install-panel" id="panel-windows" role="tabpanel" aria-labelledby="tab-windows">
+                    <div class="install-grid">
+                        <div class="code-card">
+                            <div class="code-chrome">
+                                <div class="chrome-left">
+                                    <span class="chrome-dot cd-1"></span>
+                                    <span class="chrome-dot cd-2"></span>
+                                    <span class="chrome-dot cd-3"></span>
+                                    <span class="chrome-title">pwsh · Windows x86_64 (Static-CRT)</span>
+                                </div>
+                                <button type="button" class="copy-btn" data-copy-target="cmd-windows">Copy</button>
+                            </div>
+                            <pre class="code-body" id="cmd-windows"><span class="tok-comment"># Build a zero-VCRedist static-CRT binary from source</span>
+<span class="tok-flag">$env:RUSTFLAGS</span> = <span class="tok-url">"-C target-feature=+crt-static"</span>
+<span class="tok-cmd">cargo</span> build <span class="tok-flag">--release --locked -p koban-app</span>
+
+<span class="tok-comment"># Or download the signed Inno Setup installer / portable .exe from Releases</span>
+<span class="tok-comment"># https://github.com/jzbz/dcr-koban/releases</span></pre>
+                        </div>
+                        <div class="install-notes">
+                            <h3>Windows Packaging</h3>
+                            <ul>
+                                <li><strong>Zero runtime dependencies:</strong> compiled with static CRT — no Visual C++ Redistributable required.</li>
+                                <li><strong>Per-user Inno Setup installer:</strong> installs cleanly without admin privileges and preserves wallet data under <code>%APPDATA%\dcr-koban</code> across upgrades and uninstalls.</li>
+                                <li>Includes winget manifests (<code>DecredKoban.DecredKoban</code>) in <code>packaging/winget/</code>.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PGP Signature Verification Card -->
+                <div class="verify-card">
+                    <div>
+                        <span class="k-pill k-pill-mint" style="margin-bottom:8px">Cryptographic Release Verification</span>
+                        <h3>Verify every release against PGP-signed <code>SHA256SUMS</code></h3>
+                        <p>
+                            Every tagged release ships a unified <code>SHA256SUMS</code> manifest covering Linux, macOS, and Windows artifacts, detached-signed offline with the release PGP key (signing keys never touch CI).
+                        </p>
+                        <div class="fpr-box">
+                            <span id="pgpFprText">252B 901C 8885 3CF9 F939 2559 2497 38C8 641C 3359</span>
+                            <button type="button" class="copy-btn" data-copy-raw="252B901C88853CF9F9392559249738C8641C3359">Copy</button>
+                        </div>
+                    </div>
+                    <div class="code-card">
+                        <div class="code-chrome">
+                            <div class="chrome-left">
+                                <span class="chrome-dot cd-1"></span>
+                                <span class="chrome-dot cd-2"></span>
+                                <span class="chrome-dot cd-3"></span>
+                                <span class="chrome-title">sh · Verify SHA256SUMS.asc</span>
+                            </div>
+                            <button type="button" class="copy-btn" data-copy-target="cmd-verify">Copy</button>
+                        </div>
+                        <pre class="code-body" id="cmd-verify"><span class="tok-cmd">gpg</span> <span class="tok-flag">--verify</span> SHA256SUMS.asc SHA256SUMS
+<span class="tok-cmd">sha256sum</span> <span class="tok-flag">-c</span> SHA256SUMS <span class="tok-flag">--ignore-missing</span></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 05: Sibling Decred Tools Ecosystem -->
+            <section class="section-block" id="ecosystem" aria-labelledby="eco-title">
+                <div class="section-header">
+                    <div class="section-eyebrow"><span class="sec-idx">05</span> // DECRED ECOSYSTEM</div>
+                    <h2 class="section-title" id="eco-title">More sovereign Decred tools.</h2>
+                    <p class="section-lead">
+                        Decred Koban integrates directly with the sibling <code>*.dcr.pw</code> toolset for offline seed generation, pure-Rust block exploration, and one-command full nodes.
+                    </p>
+                </div>
+
+                <ul class="tool-grid">
+                    <li>
+                        <a class="tool-card" href="https://paper.dcr.pw/" target="_blank" rel="noopener">
+                            <span class="tool-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /></svg>
+                            </span>
+                            <span class="tool-body">
+                                <span class="tool-name">Paper Wallet</span>
+                                <span class="tool-host">paper.dcr.pw</span>
+                                <span class="tool-desc">Offline cold-storage generator compatible with Koban's 24-word BIP-39 and 33-word PGP seeds.</span>
+                            </span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="tool-card" href="https://data.dcr.pw/" target="_blank" rel="noopener">
+                            <span class="tool-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="14" y="3" rx="1" /><path d="M10 21V8a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5a1 1 0 0 0-1-1H3" /></svg>
+                            </span>
+                            <span class="tool-body">
+                                <span class="tool-name">Block Explorer</span>
+                                <span class="tool-host">data.dcr.pw</span>
+                                <span class="tool-desc">Pure-Rust block explorer, staking analytics, treasury tracker, and Koban's default explorer.</span>
+                            </span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="tool-card" href="https://dcr.pw/" target="_blank" rel="noopener">
+                            <span class="tool-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5" /><line x1="12" x2="20" y1="19" y2="19" /></svg>
+                            </span>
+                            <span class="tool-body">
+                                <span class="tool-name">Decred Node</span>
+                                <span class="tool-host">dcr.pw</span>
+                                <span class="tool-desc">One-command Linux and Docker Compose full node installer — pairs with Koban External RPC.</span>
+                            </span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="tool-card" href="https://map.dcr.pw/" target="_blank" rel="noopener">
+                            <span class="tool-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" /></svg>
+                            </span>
+                            <span class="tool-body">
+                                <span class="tool-name">Network Map</span>
+                                <span class="tool-host">map.dcr.pw</span>
+                                <span class="tool-desc">Live world map of reachable public Decred peers crawled continuously across the P2P network.</span>
+                            </span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="tool-card" href="https://docs.dcr.pw/" target="_blank" rel="noopener">
+                            <span class="tool-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" /></svg>
+                            </span>
+                            <span class="tool-body">
+                                <span class="tool-name">Documentation</span>
+                                <span class="tool-host">docs.dcr.pw</span>
+                                <span class="tool-desc">Decred user and developer documentation covering wallets, staking, privacy, and protocol specs.</span>
+                            </span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="tool-card" href="https://decred.zip/" target="_blank" rel="noopener">
+                            <span class="tool-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1" /><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" /><path d="M10 12h4" /></svg>
+                            </span>
+                            <span class="tool-body">
+                                <span class="tool-name">Resource Archive</span>
+                                <span class="tool-host">decred.zip</span>
+                                <span class="tool-desc">Curated index of Decred ecosystem websites, explorers, wallets, governance, and tools.</span>
+                            </span>
+                        </a>
+                    </li>
+                </ul>
+            </section>
+        </main>
+    </div>
+
+    <!-- Colophon Footer -->
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <div class="footer-brand-head">
+                    <img src="assets/images/koban-logo.svg" data-koban-logo alt="" width="24" height="28" decoding="async">
+                    <span>Decred Koban</span>
+                </div>
+                <p>
+                    Pure-Rust, Slint-powered desktop wallet for Decred built on <code>dcr-purse</code> and <code>dcroxide</code>. Licensed under the ISC License.
+                </p>
+                <div class="footer-meta">
+                    <span>© 2026 The Decred Koban developers</span>
+                </div>
+            </div>
+
+            <nav class="footer-links" aria-label="Footer links">
+                <a href="https://github.com/jzbz/dcr-koban" target="_blank" rel="noopener"><span>GitHub</span><svg aria-hidden="true"><use href="#ico-ext" /></svg></a>
+                <a href="https://github.com/jzbz/dcr-purse" target="_blank" rel="noopener"><span>dcr-purse</span><svg aria-hidden="true"><use href="#ico-ext" /></svg></a>
+                <a href="https://github.com/jzbz/dcroxide" target="_blank" rel="noopener"><span>dcroxide</span><svg aria-hidden="true"><use href="#ico-ext" /></svg></a>
+                <a href="https://decred.org" target="_blank" rel="noopener"><span>decred.org</span><svg aria-hidden="true"><use href="#ico-ext" /></svg></a>
+                <a href="https://docs.dcr.pw/" target="_blank" rel="noopener"><span>Docs</span><svg aria-hidden="true"><use href="#ico-ext" /></svg></a>
+                <a href="https://data.dcr.pw/" target="_blank" rel="noopener"><span>Explorer</span><svg aria-hidden="true"><use href="#ico-ext" /></svg></a>
+                <a href="https://jz.bz/" target="_blank" rel="noopener"><span>jz</span><svg aria-hidden="true"><use href="#ico-ext" /></svg></a>
+            </nav>
+        </div>
+    </footer>
+
+    <script src="assets/js/app.js" defer></script>
+    <script src="assets/js/koban-demo.js" defer></script>
+</body>
+
+</html>
